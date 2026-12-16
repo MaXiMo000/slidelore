@@ -19,3 +19,4 @@ jobs:
       - run: npm test
       - run: npm run build -w packages/cli
       - run: npm run build -w apps/web
+      - run: node --test apps/web/test/site.test.ts
