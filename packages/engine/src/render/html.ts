@@ -1,4 +1,5 @@
-import { H, W, type Element, type Spec, type TextStyle } from '../spec.ts'
+import { H, W, type Element, type Spec, type Stroke, type TextStyle } from '../spec.ts'
+import { chartSVG } from './chart-svg.ts'
 
 /** Gap between automatic build steps in previews (ms). Presenting waits for clicks instead. */
 export const PREVIEW_STEP_GAP = 900
@@ -37,6 +38,8 @@ function textCss(t: TextStyle): string {
   ].filter(Boolean).join(';')
 }
 
+const paint = (fill?: string, stroke?: Stroke) => [fill ? `background:${fill}` : '', stroke ? `border:${stroke.width}px solid ${stroke.color}` : ''].filter(Boolean).join(';') || 'background:none'
+
 function elementHTML(el: Element, spec: Spec): string {
   const { x, y, w, h } = el.box
   const pos = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`
@@ -49,9 +52,13 @@ function elementHTML(el: Element, spec: Spec): string {
   }
   switch (el.kind) {
     case 'text':
-      return `<div class="${cls} sl-text" data-role="${el.role}" style="${pos};${textCss(el.style)}${anim}">${esc(el.text)}</div>`
+      return `<div class="${cls} sl-text" data-role="${el.role}" style="${pos};${textCss(el.style)}${anim}">${esc(el.lines ? el.lines.join('\n') : el.text)}</div>`
     case 'rect':
-      return `<div class="${cls}" data-role="${el.role}" style="${pos};background:${el.fill};border-radius:${el.radius ?? 0}px${anim}"></div>`
+      return `<div class="${cls}" data-role="${el.role}" style="${pos};${paint(el.fill, el.stroke)};border-radius:${el.radius ?? 0}px${anim}"></div>`
+    case 'ellipse':
+      return `<div class="${cls}" data-role="${el.role}" style="${pos};${paint(el.fill, el.stroke)};border-radius:50%${anim}"></div>`
+    case 'chart':
+      return `<div class="${cls}" data-role="${el.role}" style="${pos}${anim}">${chartSVG(el)}</div>`
     case 'line':
       return `<div class="${cls}" data-role="${el.role}" style="left:${x}px;top:${y - el.width / 2}px;width:${w}px;height:${el.width}px;background:${el.color}${anim}"></div>`
   }

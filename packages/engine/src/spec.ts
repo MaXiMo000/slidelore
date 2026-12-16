@@ -21,15 +21,25 @@ export type TextStyle = {
   valign?: 'top' | 'middle' | 'bottom'
   italic?: boolean
   upper?: boolean
+  /** Shrink down to `min` px to fit the box; `balance` evens out headline lines. */
+  fit?: { min: number; balance?: boolean }
 }
 
 type Base = { id: string; role: string; box: Box; anim?: Anim }
 
-export type TextEl = Base & { kind: 'text'; text: string; style: TextStyle }
-export type RectEl = Base & { kind: 'rect'; fill: string; radius?: number }
+export type TextEl = Base & { kind: 'text'; text: string; style: TextStyle; lines?: string[] }
+export type Stroke = { color: string; width: number }
+export type RectEl = Base & { kind: 'rect'; fill?: string; stroke?: Stroke; radius?: number }
+export type EllipseEl = Base & { kind: 'ellipse'; fill?: string; stroke?: Stroke }
 export type LineEl = Base & { kind: 'line'; color: string; width: number }
 
-export type Element = TextEl | RectEl | LineEl
+/** Single-series chart; rendered as SVG on the web and as a native, editable chart in PPTX. */
+export type ChartEl = Base & {
+  kind: 'chart'
+  chart: { type: 'bar' | 'line' | 'donut'; labels: string[]; values: number[]; color: string; track: string; ink: string; font: string; size: number; showValues?: boolean; unit?: string }
+}
+
+export type Element = TextEl | RectEl | EllipseEl | LineEl | ChartEl
 
 export type Motion = { effect: Effect; duration: number; stagger: number } // ms
 
@@ -40,7 +50,8 @@ export type Style = {
   name: string
   dark: boolean
   mood: string[]
-  color: { bg: string; surface: string; ink: string; muted: string; accent: string; line: string }
+  /** accentText, onAccent and a readable muted are derived from the palette (see styles). */
+  color: { bg: string; surface: string; ink: string; muted: string; accent: string; line: string; accentText: string; onAccent: string }
   font: {
     display: string
     displayWeight: number
@@ -55,12 +66,19 @@ export type Style = {
   motion: Motion
 }
 
+export const INTENTS = ['opener', 'numbers', 'structure', 'people', 'product', 'story', 'teaching', 'closer'] as const
+export type Intent = (typeof INTENTS)[number]
+
 export type Pattern<C> = {
   id: string
   name: string
-  intent: string
+  intent: Intent
   summary: string
   whenToUse: string
+  /** What each content field means, with length limits; shown to people and AI agents. */
+  fields: Record<string, string>
+  /** Search words people use for this kind of slide. */
+  tags: string[]
   samples: C[]
   layout: (content: C, style: Style) => Element[]
 }

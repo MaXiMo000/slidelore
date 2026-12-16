@@ -2,9 +2,37 @@
   "name": "slidelore-monorepo",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*", "apps/*"],
-  "engines": { "node": ">=22.18" },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "test": "node --test 'packages/*/test/**/*.test.ts'"
+  },
+  "devDependencies": {
+    "@fontsource/archivo": "^5.3.1",
+    "@fontsource/bricolage-grotesque": "^5.3.2",
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/dm-serif-display": "^5.3.1",
+    "@fontsource/fraunces": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans-condensed": "^5.3.1",
+    "@fontsource/instrument-sans": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/karla": "^5.3.1",
+    "@fontsource/libre-franklin": "^5.3.1",
+    "@fontsource/manrope": "^5.3.2",
+    "@fontsource/newsreader": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
+    "@fontsource/source-sans-3": "^5.3.2",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "@fontsource/syne": "^5.3.1",
+    "@fontsource/work-sans": "^5.3.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
   }
 }

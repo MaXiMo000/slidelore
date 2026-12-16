@@ -47,8 +47,10 @@ function timingXml(spec: Spec, spids: Map<string, number>): string {
   })
 
   const builds = spec.elements
-    .filter((el) => el.anim && el.kind === 'text' && spids.has(el.id))
-    .map((el) => `<p:bldP spid="${spids.get(el.id)}" grpId="0" animBg="1"/>`)
+    .filter((el) => el.anim && (el.kind === 'text' || el.kind === 'chart') && spids.has(el.id))
+    .map((el) => el.kind === 'chart'
+      ? `<p:bldGraphic spid="${spids.get(el.id)}" grpId="0"><p:bldAsOne/></p:bldGraphic>`
+      : `<p:bldP spid="${spids.get(el.id)}" grpId="0" animBg="1"/>`)
     .join('')
 
   return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${groups.join('')}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst>${builds ? `<p:bldLst>${builds}</p:bldLst>` : ''}</p:timing>`
