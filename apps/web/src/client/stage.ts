@@ -47,7 +47,9 @@ export function scale(root: ParentNode = document): void {
 /** Plays a mount's build when it is hovered or focused, once per visit. */
 export function playOnHover(root: ParentNode = document): void {
   root.querySelectorAll<HTMLElement>('[data-mount]').forEach((m) => {
-    const go = () => replay(m.querySelector('[data-screen]')!)
+    const screen = m.querySelector<HTMLElement>('[data-screen]')
+    if (!screen) return // poster cards have no live slide to replay
+    const go = () => replay(screen)
     m.addEventListener('pointerenter', go)
     m.addEventListener('focus', go)
   })

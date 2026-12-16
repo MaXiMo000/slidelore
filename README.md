@@ -2,7 +2,7 @@
 
 <h1 align="center">Slidelore</h1>
 
-<p align="center"><b>80 slide layouts in 32 looks, free for people and AI assistants.</b><br>Type your words, pick a look, and download a deck you can still edit in PowerPoint, Keynote or Google Slides.</p>
+<p align="center"><b>100 slide layouts in 48 looks, free for people and AI assistants.</b><br>Type your words, pick a look, and download a deck you can still edit in PowerPoint, Keynote or Google Slides.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/slidelore"><img src="https://img.shields.io/npm/v/slidelore?color=FFB020&label=npm" alt="npm version"></a>
@@ -25,7 +25,7 @@ Ask any AI assistant for slides and you get the same deck every time: a title an
 
 ## What you get
 
-- **80 layouts in 32 looks (2,560 designs)**: openers, big numbers, charts and tables, comparisons, diagrams (SWOT, decision trees, journey maps, org charts), timelines, quizzes and lesson slides, status reports, OKRs and risks, pricing and closers. Every layout works in every look, and every text colour passes WCAG AA contrast.
+- **100 layouts in 48 looks (4,800 designs)**: openers, big numbers, charts and tables, ratings and A/B tests, comparisons, diagrams (SWOT, Venn, iceberg, decision trees, journey maps, org charts), timelines and calendars, quizzes, worked examples and timetables, status reports, OKRs and risks, social posts and chats, pricing and closers. Every layout works in every look, and every text colour passes WCAG AA contrast.
 - **Your words, fitted**: text is measured with the real fonts, shrunk to fit and balanced, so nothing overflows.
 - **Editable exports**: `.pptx` with real text, shapes, native charts, speaker notes and build animations; a single-file HTML presentation; Google Slides through `.pptx`.
 - **Deck builder**: write a Markdown outline (bullets, numbers, tables, checklists, quizzes, grouped sections) and Slidelore picks a layout for each slide from what you wrote.
@@ -77,7 +77,7 @@ Every slide is a small JSON spec of positioned elements on a 1920 × 1080 canvas
 - PowerPoint through PptxGenJS, plus PresentationML timing so builds play on click;
 - an SVG or native, editable chart.
 
-Text is fitted with the same line-breaking algorithm everywhere, measuring with canvas in the browser and with the font files in Node, so line breaks match. A lint pass checks every layout × look × sample (7,680 slides) for overflow, overlaps, contrast and readable sizes on every test run.
+Text is fitted with the same line-breaking algorithm everywhere, measuring with canvas in the browser and with the font files in Node, so line breaks match. A lint pass checks every layout × look × sample (14,400 slides) for overflow, overlaps, contrast and readable sizes on every test run.
 
 ## Project layout
 

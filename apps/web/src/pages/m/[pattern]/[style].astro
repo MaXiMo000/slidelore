@@ -90,14 +90,14 @@ const ld = {
 
     <section class="more" aria-labelledby="other-looks">
       <h2 id="other-looks">{p.name} in other looks</h2>
-      <div class="light-table">{styles.filter((x) => x.id !== s.id).slice(0, 6).map((x) => <Mount pattern={p.id} style={x.id} />)}</div>
+      <div class="light-table">{styles.filter((x) => x.id !== s.id).slice(0, 6).map((x) => <Mount pattern={p.id} style={x.id} poster />)}</div>
       <p><a href={to(`/p/${p.id}`)}>All {styles.length} looks of {p.name}</a></p>
     </section>
 
     {related.length > 0 && (
       <section class="more" aria-labelledby="related">
         <h2 id="related">More {family.toLowerCase()} slides</h2>
-        <div class="light-table">{related.map((x) => <Mount pattern={x.id} style={s.id} />)}</div>
+        <div class="light-table">{related.map((x) => <Mount pattern={x.id} style={s.id} poster />)}</div>
       </section>
     )}
   </div>

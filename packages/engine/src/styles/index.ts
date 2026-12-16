@@ -219,6 +219,102 @@ export const styles: Style[] = [
     font: { display: 'Oswald', displayWeight: 700, displayLineHeight: 1.02, displayTracking: 0, displayUpper: true, text: 'Archivo' },
     margin: 120, radius: 0, motion: { effect: 'wipe', duration: 450, stagger: 80 },
   }),
+  style({
+    id: 'pitch-blue', name: 'Pitch Blue', dark: true, mood: ['bold', 'startup', 'corporate', 'dark'],
+    color: { bg: '#0B1B3F', surface: '#13285A', ink: '#F1F5FF', muted: '#A6B4D6', accent: '#3DD6F5', line: '#26407A' },
+    font: { display: 'Montserrat', displayWeight: 800, displayLineHeight: 1.02, displayTracking: -2, text: 'Montserrat' },
+    margin: 120, radius: 16, motion: { effect: 'rise', duration: 600, stagger: 100 },
+  }),
+  style({
+    id: 'sakura', name: 'Sakura', dark: false, mood: ['soft', 'friendly', 'calm', 'creative'],
+    color: { bg: '#FFF1F3', surface: '#FFE0E6', ink: '#2E1220', muted: '#6E4A59', accent: '#D9467A', line: '#F5C3CF' },
+    font: { display: 'Quicksand', displayWeight: 700, displayLineHeight: 1.05, displayTracking: -1, text: 'Quicksand' },
+    margin: 120, radius: 28, motion: { effect: 'fade', duration: 650, stagger: 120 },
+  }),
+  style({
+    id: 'ledger', name: 'Ledger', dark: false, mood: ['finance', 'formal', 'trustworthy', 'clean'],
+    color: { bg: '#F3F6EE', surface: '#E3EAD9', ink: '#16261C', muted: '#4C5E52', accent: '#1E6B3A', line: '#C9D5C0' },
+    font: { display: 'Zilla Slab', displayWeight: 700, displayLineHeight: 1.05, displayTracking: -1, text: 'Source Sans 3' },
+    margin: 120, radius: 4, motion: { effect: 'wipe', duration: 450, stagger: 80 },
+  }),
+  style({
+    id: 'lagoon', name: 'Lagoon', dark: true, mood: ['calm', 'fresh', 'nature', 'dark'],
+    color: { bg: '#0F3D3E', surface: '#165052', ink: '#EAF6F3', muted: '#9CC3BD', accent: '#F2C14E', line: '#2A6567' },
+    font: { display: 'Red Hat Display', displayWeight: 700, displayLineHeight: 1.03, displayTracking: -2, text: 'Red Hat Display' },
+    margin: 120, radius: 18, motion: { effect: 'rise', duration: 650, stagger: 110 },
+  }),
+  style({
+    id: 'graphite', name: 'Graphite', dark: true, mood: ['modern', 'tech', 'minimal', 'dark'],
+    color: { bg: '#1C1D21', surface: '#26282E', ink: '#EDEEF0', muted: '#9EA2AB', accent: '#7AA2F7', line: '#383B43' },
+    font: { display: 'Inter', displayWeight: 700, displayLineHeight: 1.02, displayTracking: -3, text: 'Inter' },
+    margin: 112, radius: 12, motion: { effect: 'rise', duration: 500, stagger: 90 },
+  }),
+  style({
+    id: 'desert', name: 'Desert', dark: false, mood: ['warm', 'editorial', 'bold', 'travel'],
+    color: { bg: '#EFE3CF', surface: '#E5D3B6', ink: '#2E1F14', muted: '#6B5644', accent: '#B4492A', line: '#D6BF9C' },
+    font: { display: 'Abril Fatface', displayWeight: 400, displayLineHeight: 1.05, displayTracking: -1, text: 'DM Sans' },
+    margin: 128, radius: 6, motion: { effect: 'fade', duration: 750, stagger: 130 },
+  }),
+  style({
+    id: 'nordic', name: 'Nordic', dark: false, mood: ['clean', 'calm', 'minimal', 'corporate'],
+    color: { bg: '#F4F7F9', surface: '#E6EDF2', ink: '#10202E', muted: '#4E6070', accent: '#2E5E8C', line: '#CFDAE3' },
+    font: { display: 'Josefin Sans', displayWeight: 700, displayLineHeight: 1.05, displayTracking: -1, text: 'Work Sans' },
+    margin: 128, radius: 8, motion: { effect: 'fade', duration: 550, stagger: 100 },
+  }),
+  style({
+    id: 'sticker', name: 'Sticker', dark: false, mood: ['playful', 'kids', 'friendly', 'fun'],
+    color: { bg: '#FFFFFF', surface: '#F1F5FB', ink: '#111827', muted: '#4B5563', accent: '#0090FF', line: '#D7DEE9' },
+    font: { display: 'Comfortaa', displayWeight: 700, displayLineHeight: 1.1, displayTracking: -1, text: 'Nunito' },
+    margin: 112, radius: 30, motion: { effect: 'rise', duration: 550, stagger: 100 },
+  }),
+  style({
+    id: 'academia', name: 'Academia', dark: false, mood: ['academic', 'elegant', 'formal', 'research'],
+    color: { bg: '#F5EFE2', surface: '#EAE1CC', ink: '#24190F', muted: '#5E5040', accent: '#7A1F2B', line: '#D8CBB0' },
+    font: { display: 'EB Garamond', displayWeight: 700, displayLineHeight: 1.04, displayTracking: -1, text: 'EB Garamond' },
+    margin: 136, radius: 0, motion: { effect: 'fade', duration: 700, stagger: 120 },
+  }),
+  style({
+    id: 'matcha', name: 'Matcha', dark: false, mood: ['calm', 'nature', 'health', 'fresh'],
+    color: { bg: '#EEF2E2', surface: '#E1E8CF', ink: '#1F2A14', muted: '#56624A', accent: '#5B7B3A', line: '#CCD6B5' },
+    font: { display: 'Epilogue', displayWeight: 700, displayLineHeight: 1.02, displayTracking: -2, text: 'Epilogue' },
+    margin: 120, radius: 16, motion: { effect: 'rise', duration: 600, stagger: 110 },
+  }),
+  style({
+    id: 'coral', name: 'Coral', dark: false, mood: ['warm', 'bold', 'friendly', 'startup'],
+    color: { bg: '#FFF4EE', surface: '#FFE4D6', ink: '#2A1410', muted: '#6E4B42', accent: '#F2542D', line: '#F5CDBC' },
+    font: { display: 'Poppins', displayWeight: 700, displayLineHeight: 1.05, displayTracking: -2, text: 'Poppins' },
+    margin: 120, radius: 20, motion: { effect: 'rise', duration: 550, stagger: 100 },
+  }),
+  style({
+    id: 'typewriter', name: 'Typewriter', dark: false, mood: ['retro', 'writer', 'minimal', 'technical'],
+    color: { bg: '#F7F5F0', surface: '#ECE8DF', ink: '#1A1A1A', muted: '#555049', accent: '#C1272D', line: '#D6D0C4' },
+    font: { display: 'Courier Prime', displayWeight: 700, displayLineHeight: 1.1, displayTracking: -1, text: 'Courier Prime' },
+    margin: 112, radius: 2, motion: { effect: 'wipe', duration: 450, stagger: 80 },
+  }),
+  style({
+    id: 'aurora', name: 'Aurora', dark: true, mood: ['modern', 'tech', 'calm', 'dark'],
+    color: { bg: '#0B1026', surface: '#141B3A', ink: '#EEF2FF', muted: '#A3ACD1', accent: '#57E2C3', line: '#262F57' },
+    font: { display: 'Urbanist', displayWeight: 700, displayLineHeight: 1.0, displayTracking: -2, text: 'Urbanist' },
+    margin: 120, radius: 20, motion: { effect: 'fade', duration: 700, stagger: 120 },
+  }),
+  style({
+    id: 'kraft', name: 'Kraft', dark: false, mood: ['handmade', 'warm', 'retro', 'craft'],
+    color: { bg: '#E8D5B5', surface: '#DDC6A0', ink: '#2B1D0E', muted: '#54402A', accent: '#1F4E79', line: '#C9AE84' },
+    font: { display: 'Bitter', displayWeight: 800, displayLineHeight: 1.04, displayTracking: -1, text: 'Bitter' },
+    margin: 120, radius: 6, motion: { effect: 'wipe', duration: 500, stagger: 90 },
+  }),
+  style({
+    id: 'lavender', name: 'Lavender', dark: false, mood: ['soft', 'creative', 'calm', 'elegant'],
+    color: { bg: '#F3F0FF', surface: '#E7E1FF', ink: '#1E1538', muted: '#554A75', accent: '#6C4AB6', line: '#D6CCF5' },
+    font: { display: 'Raleway', displayWeight: 800, displayLineHeight: 1.03, displayTracking: -2, text: 'Raleway' },
+    margin: 120, radius: 22, motion: { effect: 'rise', duration: 600, stagger: 110 },
+  }),
+  style({
+    id: 'signal', name: 'Signal', dark: false, mood: ['loud', 'bold', 'safety', 'event'],
+    color: { bg: '#FFD400', surface: '#F5C800', ink: '#111111', muted: '#3D3500', accent: '#111111', line: '#D9B400' },
+    font: { display: 'Archivo Black', displayWeight: 400, displayLineHeight: 1.0, displayTracking: -1, displayUpper: true, text: 'Archivo' },
+    margin: 112, radius: 0, motion: { effect: 'wipe', duration: 420, stagger: 70 },
+  }),
 ]
 
 export const styleById = (id: string): Style | undefined => styles.find((s) => s.id === id)

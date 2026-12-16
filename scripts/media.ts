@@ -15,10 +15,12 @@ const measure = nodeMeasure()
 const work = mkdtempSync(join(tmpdir(), 'slidelore-media-'))
 const PORT = 9333 + Math.floor(Math.random() * 500)
 
-const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${join(work, 'profile')}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' })
+// CI runners (Linux containers) cannot use Chrome's sandbox; the pages rendered here are our own.
+const sandbox = process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []
+const proc = spawn(chrome, ['--headless=new', ...sandbox, `--remote-debugging-port=${PORT}`, `--user-data-dir=${join(work, 'profile')}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' })
 
 async function target(): Promise<string> {
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 150; i++) { // up to 30 s: a cold CI runner can be slow to start Chrome
     try {
       const list = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()) as { type: string; webSocketDebuggerUrl: string }[]
       const page = list.find((t) => t.type === 'page')

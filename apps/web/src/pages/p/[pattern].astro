@@ -16,7 +16,7 @@ const p = patternById(Astro.params.pattern!)!
       <h1>{p.name}</h1>
       <p class="lede">{p.summary} {p.whenToUse}</p>
     </header>
-    <div class="light-table">{styles.map((s) => <Mount pattern={p.id} style={s.id} />)}</div>
+    <div class="light-table">{styles.map((s) => <Mount pattern={p.id} style={s.id} poster />)}</div>
   </div>
 </Base>
 <script>

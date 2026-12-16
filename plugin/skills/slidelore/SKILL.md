@@ -20,14 +20,14 @@ Slidelore turns what each slide must say into a proven, designed layout and writ
 
 ## Layout guide
 
-- Openers: `title`, `agenda`, `objectives`, `section-break`, `schedule`, `countdown`, `break`
-- Numbers: `big-number` (one hero metric, use once or twice per deck), `stat-trio`, `kpi-grid`, `before-after`, `growth-chart`, `line-trend`, `ranking`, `funnel`, `donut-share`, `data-table` (any small table), `waterfall` (what moved a total), `stacked-bars`, `progress-goal`, `dot-share` ("1 in 4"), `equation` (price × customers = revenue)
-- Structure: `three-pillars`, `two-options`, `pros-cons`, `grid-2x2`, `process-steps`, `cycle`, `timeline`, `roadmap`, `matrix`, `pyramid`, `venn`, `swot`, `hub-spoke`, `cause-effect`, `decision-tree`, `journey`
-- People: `quote`, `testimonial-trio`, `team`, `about-me` (speaker intro), `spotlight` (shout-out), `org-chart`, `logo-wall` (customers, sponsors)
+- Openers: `title`, `agenda`, `objectives`, `you-are-here` (progress through the talk), `section-break`, `schedule`, `countdown`, `break`
+- Numbers: `big-number` (one hero metric, use once or twice per deck), `stat-trio`, `kpi-grid`, `before-after`, `growth-chart`, `line-trend`, `ranking`, `funnel`, `donut-share`, `data-table` (any small table), `waterfall` (what moved a total), `stacked-bars`, `progress-goal`, `dot-share` ("1 in 4"), `equation` (price × customers = revenue), `rating` (average and spread), `trend-tiles` (numbers with sparklines), `ab-test`
+- Structure: `three-pillars`, `two-options`, `pros-cons`, `grid-2x2`, `process-steps`, `cycle`, `timeline`, `roadmap`, `matrix`, `pyramid`, `venn`, `swot`, `hub-spoke`, `cause-effect`, `decision-tree`, `journey`, `venn-3`, `spectrum`, `iceberg`, `stairs` (maturity levels), `top-list` (numbered tips), `from-to` (old way to new way)
+- People: `quote`, `testimonial-trio`, `team`, `about-me` (speaker intro), `spotlight` (shout-out), `org-chart`, `logo-wall` (customers, sponsors), `social-post`, `chat` (conversation bubbles), `speakers` (event lineup)
 - Product: `feature-hero`, `feature-grid`, `comparison-table`, `pricing`, `code-snippet`, `changelog`, `tech-stack`, `persona`
-- Story: `problem`, `solution`, `market-size`, `case-study`, `the-ask`
-- Teaching: `key-idea`, `definition`, `glossary`, `question`, `quiz` (answer revealed on click), `faq`, `recap`, `activity`, `myth-fact`, `instructions`, `do-dont`
-- Work updates: `status-report` (on track / at risk / off track), `okrs`, `kanban` (done, doing, next), `risks`, `decision` (recommendation first), `gantt`, `checklist`, `next-steps` (owners and dates)
+- Story: `problem`, `solution`, `market-size`, `case-study`, `themes` (feedback themes), `milestone` (celebration), `the-ask`
+- Teaching: `key-idea`, `definition`, `glossary`, `question`, `quiz` (answer revealed on click), `faq`, `recap`, `activity`, `worked-example` (step-by-step solution), `myth-fact`, `instructions`, `do-dont`, `timetable`, `exit-ticket`
+- Work updates: `status-report` (on track / at risk / off track), `okrs`, `kanban` (done, doing, next), `risks`, `decision` (recommendation first), `gantt`, `checklist`, `next-steps` (owners and dates), `calendar` (month with key dates), `open-roles` (hiring)
 - Closers: `contact`, `call-to-action`, `thank-you`
 
 A pitch usually runs: title → problem → solution → process-steps → growth-chart or kpi-grid → market-size → case-study or testimonial-trio → team → the-ask → contact. A lesson: title → objectives → question → glossary → process-steps or cycle → activity → quiz → recap. A team update: title → status-report → kpi-grid → kanban → risks → decision → next-steps.

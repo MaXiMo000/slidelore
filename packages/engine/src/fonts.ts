@@ -9,11 +9,18 @@ const face = (family: string, weight: number, italic = false): FontFace => ({
   family, weight, italic, file: `${fontSlug(family)}-${weight}${italic ? '-italic' : ''}.woff2`,
 })
 
-/** Weights each family offers among the ones the engine asks for (some display faces ship one weight). */
-const ONLY_400 = new Set(['Instrument Serif', 'DM Serif Display', 'Anton', 'Young Serif'])
+/** Families that lack some of the weights the engine asks for; every other family has them all. */
+const LIMITED: Record<string, number[]> = {
+  'Instrument Serif': [400], 'DM Serif Display': [400], Anton: [400], 'Young Serif': [400],
+  'Abril Fatface': [400], 'Archivo Black': [400], 'Courier Prime': [400, 700],
+}
 
-/** The nearest weight a family actually has (single-weight faces render every weight as 400). */
-export const weightFor = (family: string, weight: number) => (ONLY_400.has(family) ? 400 : weight)
+/** The nearest weight a family actually has (ties go to the heavier weight). */
+export function weightFor(family: string, weight: number): number {
+  const have = LIMITED[family]
+  if (!have) return weight
+  return have.reduce((a, b) => (Math.abs(b - weight) < Math.abs(a - weight) || (Math.abs(b - weight) === Math.abs(a - weight) && b > a) ? b : a))
+}
 
 /** Every font face the styles use: display weight, plus 400 and 600 of the text face. */
 export function fontFaces(list: Style[] = styles): FontFace[] {

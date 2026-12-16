@@ -2,12 +2,15 @@
 import { to } from '../lib/url.ts'
 import { patternById, slideHTML, styleById } from '../lib/library.ts'
 
-type Props = { pattern: string; style: string; sample?: number; href?: string; label?: boolean; eager?: boolean }
-const { pattern, style, sample = 0, href = to(`/m/${pattern}/${style}`), label = true } = Astro.props
+// poster: show the pre-rendered image instead of the live slide, for pages that list many slides.
+type Props = { pattern: string; style: string; sample?: number; href?: string; label?: boolean; poster?: boolean }
+const { pattern, style, sample = 0, href = to(`/m/${pattern}/${style}`), label = true, poster = false } = Astro.props
 const p = patternById(pattern)!
 const s = styleById(style)!
 ---
 <a class="mount" href={href} data-mount data-pattern={pattern} data-style={style} aria-label={`${p.name} slide in the ${s.name} style`}>
-  <div class="screen" data-screen set:html={slideHTML(pattern, style, sample)} />
+  {poster
+    ? <div class="screen"><img src={to(`/media/${pattern}/${style}.jpg`)} alt="" loading="lazy" decoding="async" /></div>
+    : <div class="screen" data-screen set:html={slideHTML(pattern, style, sample)} />}
   {label && <span class="mount-label"><span>{p.name}</span><span>{s.name}</span></span>}
 </a>

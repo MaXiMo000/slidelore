@@ -20,7 +20,7 @@ const moves = { rise: 'rise into place', wipe: 'wipe in', fade: 'fade in' }[s.mo
       <dl class="palette">{colors.map(([n, c]) => <div><dt><span style={`--c:${c}`} />{n}</dt><dd>{c}</dd></div>)}</dl>
       <p><a class="btn primary" href={to(`/build?style=${s.id}`)}>Build a deck in {s.name}</a></p>
     </header>
-    <div class="light-table">{patterns.map((p) => <Mount pattern={p.id} style={s.id} />)}</div>
+    <div class="light-table">{patterns.map((p) => <Mount pattern={p.id} style={s.id} poster />)}</div>
   </div>
 </Base>
 <script>
