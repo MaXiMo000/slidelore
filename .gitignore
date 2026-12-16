@@ -24,3 +24,6 @@ out/
 .env.*
 !.env.example
 .DS_Store
+
+# Generated site fonts (copied from packages/engine/fonts)
+apps/web/public/fonts/

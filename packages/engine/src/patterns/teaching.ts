@@ -3,6 +3,7 @@ import { body, display, header, hline, label, rect, step } from './kit.ts'
 
 export const keyIdea: Pattern<{ kicker: string; idea: string; note: string }> = {
   id: 'key-idea',
+  headline: 'idea',
   name: 'Key idea',
   intent: 'teaching',
   summary: 'One sentence, centred and large, that the audience should remember.',
@@ -26,6 +27,7 @@ export const keyIdea: Pattern<{ kicker: string; idea: string; note: string }> = 
 
 export const question: Pattern<{ kicker: string; question: string; hint: string }> = {
   id: 'question',
+  headline: 'question',
   name: 'Question',
   intent: 'teaching',
   summary: 'A big question that makes the room think before you answer it.',

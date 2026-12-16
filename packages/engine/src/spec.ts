@@ -79,6 +79,8 @@ export type Pattern<C> = {
   fields: Record<string, string>
   /** Search words people use for this kind of slide. */
   tags: string[]
+  /** Field that holds the slide's main line, where a visitor's own words go (null: none). Default "title". */
+  headline?: string | null
   samples: C[]
   layout: (content: C, style: Style) => Element[]
 }

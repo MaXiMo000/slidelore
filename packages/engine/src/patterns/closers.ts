@@ -30,6 +30,7 @@ export const callToAction: Pattern<{ kicker: string; title: string; body: string
 
 export const thankYou: Pattern<{ title: string; name: string; contact: string }> = {
   id: 'thank-you',
+  headline: null,
   name: 'Thank you',
   intent: 'closer',
   summary: 'A warm close with who you are and how to reach you.',

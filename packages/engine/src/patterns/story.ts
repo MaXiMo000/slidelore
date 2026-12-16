@@ -4,6 +4,7 @@ import { body, display, ellipse, header, hline, label, rect, step, strong } from
 
 export const problem: Pattern<{ kicker: string; statement: string; points: string[] }> = {
   id: 'problem',
+  headline: 'statement',
   name: 'Problem',
   intent: 'story',
   summary: 'The pain stated bluntly, backed by three concrete symptoms.',
@@ -77,6 +78,7 @@ export const marketSize: Pattern<{ kicker: string; title: string; body: string; 
 
 export const theAsk: Pattern<{ kicker: string; amount: string; goal: string; uses: { label: string; pct: number }[] }> = {
   id: 'the-ask',
+  headline: 'goal',
   name: 'The ask',
   intent: 'story',
   summary: 'What you are asking for, what it unlocks, and where it goes.',

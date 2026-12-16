@@ -1,0 +1,14 @@
+---
+import { styles } from '../lib/library.ts'
+type Props = { name: string; selected: string; legend: string }
+const { name, selected, legend } = Astro.props
+---
+<fieldset class="swatches">
+  <legend class="visually-hidden">{legend}</legend>
+  {styles.map((s) => (
+    <label class="swatch" title={s.name}>
+      <input type="radio" name={name} value={s.id} checked={s.id === selected} aria-label={s.name} />
+      <span style={`--sw-bg:${s.color.bg};--sw-accent:${s.color.accent}`}><i /><i /></span>
+    </label>
+  ))}
+</fieldset>

@@ -1,0 +1,204 @@
+---
+import Base from '../../../layouts/Base.astro'
+import Mount from '../../../components/Mount.astro'
+import { INTENT_NAMES, patternById, patterns, slideHTML, styleById, styles } from '../../../lib/library.ts'
+
+export function getStaticPaths() {
+  return patterns.flatMap((p) => styles.map((s) => ({ params: { pattern: p.id, style: s.id } })))
+}
+
+const { pattern: pid, style: sid } = Astro.params
+const p = patternById(pid!)!
+const s = styleById(sid!)!
+const family = INTENT_NAMES[p.intent]
+const related = patterns.filter((x) => x.intent === p.intent && x.id !== p.id).slice(0, 4)
+const SAMPLE_NAMES = ['Startup', 'Classroom', 'Company']
+const title = `${p.name} slide, ${s.name} style | Slidelore`
+const description = `${p.summary} ${p.whenToUse} Free, editable in PowerPoint, Keynote and Google Slides.`
+const url = `/m/${p.id}/${s.id}`
+const ld = {
+  '@context': 'https://schema.org', '@type': 'CreativeWork', name: `${p.name} slide (${s.name})`, description: p.summary,
+  url: new URL(url, Astro.site).href, genre: 'Presentation slide template', isAccessibleForFree: true, license: 'https://creativecommons.org/licenses/by/4.0/',
+  keywords: p.tags.join(', '), creator: { '@type': 'Organization', name: 'Slidelore', url: Astro.site?.href },
+}
+---
+<Base title={title} description={description} path={url} jsonLd={ld} markdown={`${url}.md`}>
+  <div class="wrap moment" data-pattern={p.id} data-style={s.id}>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/library">Library</a> / <a href={`/library?intent=${p.intent}`}>{family}</a> / <span aria-current="page">{p.name}</span></nav>
+
+    <div class="stage-col">
+      <div class="stage">
+        <div class="screen" data-screen data-stage set:html={slideHTML(p.id, s.id)} />
+      </div>
+      <div class="stage-bar">
+        <button class="btn small" type="button" data-play>Play the build</button>
+        <span class="muted" data-status role="status" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <aside class="panel" aria-labelledby="pattern-name">
+      <h1 id="pattern-name">{p.name}</h1>
+      <p class="lede">{p.summary}</p>
+
+      <div class="panel-block">
+        <span class="label" id="look-label">Look: <b data-style-name>{s.name}</b></span>
+        <div class="looks" role="group" aria-labelledby="look-label">
+          {styles.map((x) => (
+            <a class="look" href={`/m/${p.id}/${x.id}`} data-look={x.id} aria-current={x.id === s.id ? 'true' : undefined} title={x.name} aria-label={x.name}>
+              <span style={`--sw-bg:${x.color.bg};--sw-accent:${x.color.accent}`}><i /><i /></span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="panel-block">
+        <span class="label" id="example-label">Example words</span>
+        <div class="segmented" role="group" aria-labelledby="example-label">
+          {p.samples.map((_, i) => <button type="button" data-sample={i} aria-pressed={i === 0 ? 'true' : 'false'}>{SAMPLE_NAMES[i]}</button>)}
+        </div>
+      </div>
+
+      <div class="panel-actions">
+        <button class="btn primary" type="button" data-pptx>Download PowerPoint</button>
+        <button class="btn" type="button" data-html>Download HTML</button>
+      </div>
+      <p class="muted small-print">Opens in PowerPoint, Keynote and Google Slides with real, editable text. Fonts: {s.font.display} and {s.font.text}, free from Google Fonts.</p>
+
+      <details class="panel-block editor" open>
+        <summary>Your words</summary>
+        <form data-form class="form" onsubmit="return false"><p class="muted">Loading the editor…</p></form>
+      </details>
+
+      <details class="panel-block ai-box">
+        <summary>Use it with AI</summary>
+        <p class="muted">Paste this into Claude, ChatGPT or any assistant, or connect the <a href="/ai">Slidelore MCP</a> so it can build the file itself.</p>
+        <button class="btn small" type="button" data-copy>Copy instructions</button>
+      </details>
+    </aside>
+
+    <section class="about" aria-labelledby="when">
+      <h2 id="when">When to use it</h2>
+      <p>{p.whenToUse}</p>
+      <h3>What goes where</h3>
+      <dl class="fields">
+        {Object.entries(p.fields).map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}
+      </dl>
+    </section>
+
+    <section class="more" aria-labelledby="other-looks">
+      <h2 id="other-looks">{p.name} in other looks</h2>
+      <div class="light-table">{styles.filter((x) => x.id !== s.id).slice(0, 6).map((x) => <Mount pattern={p.id} style={x.id} />)}</div>
+      <p><a href={`/p/${p.id}`}>All {styles.length} looks of {p.name}</a></p>
+    </section>
+
+    {related.length > 0 && (
+      <section class="more" aria-labelledby="related">
+        <h2 id="related">More {family.toLowerCase()} slides</h2>
+        <div class="light-table">{related.map((x) => <Mount pattern={x.id} style={s.id} />)}</div>
+      </section>
+    )}
+  </div>
+</Base>
+
+<script>
+  import { patternById, styleById, type Spec } from '@slidelore/engine/core'
+  import { buildForm, readForm } from '../../../client/editor.ts'
+  import { action, downloadHTML, downloadPPTX } from '../../../client/export.ts'
+  import { playOnHover, ready, replay, scale, show, specFor } from '../../../client/stage.ts'
+
+  const root = document.querySelector<HTMLElement>('[data-pattern]')!
+  const p = patternById(root.dataset.pattern!)!
+  let style = root.dataset.style!
+  const stage = document.querySelector<HTMLElement>('[data-stage]')!
+  const form = document.querySelector<HTMLElement>('[data-form]')!
+  const status = document.querySelector<HTMLElement>('[data-status]')!
+  let content: Record<string, unknown> = structuredClone(p.samples[0])
+  let spec: Spec
+
+  scale()
+  playOnHover()
+
+  const render = (play = false) => {
+    spec = specFor(p.id, style, content)
+    show(stage, spec, play)
+  }
+
+  ready([style]).then(() => {
+    buildForm(form, p.samples[0], content as never, p.fields)
+    render()
+  })
+
+  form.addEventListener('input', () => {
+    content = readForm(form)
+    render()
+  })
+
+  document.querySelectorAll<HTMLButtonElement>('[data-sample]').forEach((b) => b.addEventListener('click', () => {
+    content = structuredClone(p.samples[Number(b.dataset.sample)])
+    document.querySelectorAll('[data-sample]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+    buildForm(form, p.samples[0], content as never, p.fields)
+    render(true)
+  }))
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-look]').forEach((a) => a.addEventListener('click', async (e) => {
+    e.preventDefault()
+    style = a.dataset.look!
+    await ready([style])
+    render(true)
+    document.querySelectorAll('[data-look]').forEach((x) => x.toggleAttribute('aria-current', x === a))
+    document.querySelector('[data-style-name]')!.textContent = styleById(style)!.name
+    history.replaceState(null, '', `/m/${p.id}/${style}`)
+  }))
+
+  document.querySelector('[data-play]')!.addEventListener('click', () => replay(stage))
+  action(document.querySelector('[data-pptx]')!, status, async () => { await downloadPPTX([spec], `${p.name} ${styleById(style)!.name}`); return 'Downloaded. Open it in PowerPoint, Keynote or Google Slides.' })
+  action(document.querySelector('[data-html]')!, status, async () => { await downloadHTML([spec], `${p.name} ${styleById(style)!.name}`, style); return 'Downloaded. Open the file in any browser and press the right arrow to present.' })
+  action(document.querySelector('[data-copy]')!, status, async () => {
+    const text = `Make this slide with the Slidelore pattern "${p.id}" in the "${style}" style (${location.origin}/m/${p.id}/${style}).\nFields: ${JSON.stringify(p.fields)}\nContent: ${JSON.stringify(content)}\nIf you have the Slidelore MCP, call compose_deck with {"style":"${style}","slides":[{"pattern":"${p.id}","content":<content>}]}.`
+    await navigator.clipboard.writeText(text)
+    return 'Copied. Paste it into your assistant.'
+  })
+</script>
+
+<style>
+  .moment { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); grid-template-areas: 'crumbs crumbs' 'stage panel' 'about panel' 'more more' 'rel rel'; gap: 1.5rem clamp(1.5rem, 4vw, 3rem); padding-block: 1.5rem 4rem; align-items: start; }
+  .crumbs { grid-area: crumbs; font-size: .92rem; color: var(--muted); }
+  .crumbs a { color: var(--muted); }
+  .stage-col { grid-area: stage; position: sticky; top: 84px; display: grid; gap: .8rem; }
+  .stage .screen { border-radius: 4px; box-shadow: 0 0 0 1px var(--line), 0 30px 70px -40px color-mix(in srgb, var(--beam) 40%, transparent); }
+  .stage-bar { display: flex; align-items: center; gap: 1rem; min-height: 2.4rem; }
+  .panel { grid-area: panel; display: grid; gap: 1.3rem; }
+  .panel h1 { font-size: var(--step-4); }
+  .panel .lede { font-size: 1.1rem; }
+  .panel-block { display: grid; gap: .6rem; }
+  .looks { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .look span { display: grid; grid-template-columns: 1fr 1fr; width: 2.1rem; height: 2.1rem; border-radius: 50%; overflow: hidden; border: 2px solid var(--line); transform: rotate(-35deg); }
+  .look span i:first-child { background: var(--sw-bg); }
+  .look span i:last-child { background: var(--sw-accent); }
+  .look[aria-current] span { border-color: var(--ink); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); }
+  .segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; width: max-content; }
+  .segmented button { border: 0; background: none; color: var(--muted); font: inherit; font-size: .95rem; padding: .35rem .85rem; border-radius: 999px; cursor: pointer; }
+  .segmented button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+  .panel-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .small-print { font-size: .88rem; }
+  details > summary { cursor: pointer; font-weight: 650; font-size: 1.05rem; }
+  .form { display: grid; gap: .9rem; margin-top: .4rem; }
+  .form :global(fieldset) { border: 1px solid var(--line); border-radius: 10px; padding: .8rem; display: grid; gap: .7rem; margin: 0; }
+  .form :global(legend) { padding: 0 .3rem; color: var(--muted); font-size: .9rem; }
+  .form :global(.item) { display: grid; gap: .6rem; padding-bottom: .7rem; border-bottom: 1px dashed var(--line); }
+  .form :global(.link) { justify-self: start; background: none; border: 0; color: var(--muted); text-decoration: underline; font: inherit; font-size: .88rem; cursor: pointer; padding: 0; }
+  .form :global(.field small) { font-size: .82rem; }
+  .form :global(.check) { display: flex; align-items: center; gap: .5rem; }
+  :global(.btn.small) { padding: .42rem .85rem; font-size: .92rem; }
+  .about { grid-area: about; display: grid; gap: .9rem; max-width: 64ch; }
+  .about h2 { font-size: var(--step-2); }
+  .fields { display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1rem; margin: 0; }
+  .fields dt { font-weight: 650; }
+  .fields dd { margin: 0; color: var(--muted); }
+  .more { grid-column: 1 / -1; padding-block: 2rem 0; display: grid; gap: 1.3rem; }
+  .more h2 { font-size: var(--step-2); }
+  @media (max-width: 960px) {
+    .moment { grid-template-columns: 1fr; grid-template-areas: 'crumbs' 'stage' 'panel' 'about' 'more'; }
+    .stage-col { position: static; }
+  }
+</style>

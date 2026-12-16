@@ -1,0 +1,186 @@
+---
+import Base from '../layouts/Base.astro'
+import Mount from '../components/Mount.astro'
+import Swatches from '../components/Swatches.astro'
+import { patternById, patterns, slideHTML, styles } from '../lib/library.ts'
+
+const TRAY = ['title', 'big-number', 'stat-trio', 'growth-chart', 'three-pillars', 'two-options', 'quote', 'timeline', 'key-idea', 'question']
+const STYLE = 'night-editorial'
+// One slide from each family, each in a different style, to show the range on the light table.
+const TABLE: [string, string][] = [
+  ['big-number', 'swiss-paper'], ['quote', 'gallery'], ['growth-chart', 'keynote-black'], ['process-steps', 'riso'],
+  ['market-size', 'midnight-gold'], ['comparison-table', 'blueprint'], ['question', 'clay'], ['team', 'forest'],
+  ['pricing', 'brutal'], ['timeline', 'newsprint'], ['donut-share', 'terminal'], ['problem', 'night-editorial'],
+]
+const ld = {
+  '@context': 'https://schema.org', '@type': 'WebSite', name: 'Slidelore', url: Astro.site?.href,
+  description: 'A free library of animated, editable slide layouts for people and AI assistants.',
+  potentialAction: { '@type': 'SearchAction', target: `${Astro.site?.href}library?q={query}`, 'query-input': 'required name=query' },
+}
+---
+<Base title="Slidelore: every great slide, ready for your words" description="A free library of animated slide layouts. Type what you need to say, pick a look, and download an editable PowerPoint, Keynote or Google Slides file. AI assistants can use it too." jsonLd={ld}>
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">Every great slide, ready for your words.</h1>
+      <p class="lede">A free library of {patterns.length} slide layouts in {styles.length} looks. Type what you need to say, pick a look, and download a slide you can still edit.</p>
+      <div class="field say">
+        <label for="say">Try it with your own headline</label>
+        <input id="say" type="text" maxlength="90" placeholder="We doubled revenue this year" autocomplete="off" />
+      </div>
+      <Swatches name="look" selected={STYLE} legend="Look" />
+      <div class="hero-actions">
+        <a class="btn primary" href="/library">Find a slide</a>
+        <a class="btn" href="/build">Build a whole deck</a>
+      </div>
+    </div>
+    <figure class="projector" aria-label="Slide preview">
+      <div class="screen" data-screen data-projector set:html={slideHTML(TRAY[0], STYLE)} />
+      <figcaption class="projector-caption"><span data-caption>{patternById(TRAY[0])!.name}</span><a data-open href={`/m/${TRAY[0]}/${STYLE}`}>Open this slide</a></figcaption>
+    </figure>
+    <div class="tray" role="group" aria-label="Slides in the projector">
+      {TRAY.map((id, i) => (
+        <button type="button" class="tray-slot" data-slot={id} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Project ${patternById(id)!.name}`}>
+          <span class="screen" data-screen set:html={slideHTML(id, STYLE)} />
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <section class="table-section" aria-labelledby="table-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="table-title">A light table of slides that already work</h2>
+        <p class="lede">Each layout is built for one job: a number that should land, a choice to make, a team to introduce. Hover to watch it build.</p>
+      </div>
+      <div class="light-table">
+        {TABLE.map(([p, s]) => <Mount pattern={p} style={s} />)}
+      </div>
+      <p class="more"><a class="btn" href="/library">See all {patterns.length * styles.length} slides</a></p>
+    </div>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <div class="wrap how-grid">
+      <h2 id="how-title">From a blank page to a finished slide</h2>
+      <ol class="steps">
+        <li><h3>Say what the slide is for</h3><p class="muted">Search in plain words, like “show growth” or “compare two plans”, or browse by family.</p></li>
+        <li><h3>Type your words</h3><p class="muted">Text resizes and wraps to fit the design, so nothing spills off the edge.</p></li>
+        <li><h3>Download it, still editable</h3><p class="muted">PowerPoint, Keynote and Google Slides files keep real text, shapes, charts and build animations.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="ai-section" aria-labelledby="ai-title">
+    <div class="wrap ai-grid">
+      <div class="section-head">
+        <h2 id="ai-title">Your AI assistant can use it too</h2>
+        <p class="lede">Ask Claude, ChatGPT, Cursor or Codex for a presentation and add “use slidelore”. They find the right layout for each slide and hand you a designed, editable deck.</p>
+        <p><a class="btn" href="/ai">Set up in one minute</a></p>
+      </div>
+      <pre aria-label="Add Slidelore to Claude Code"><code>claude mcp add slidelore -- npx -y slidelore mcp
+
+<span class="muted"># then, in any chat:</span>
+Make a 6-slide pitch for our grocery app. use slidelore</code></pre>
+    </div>
+  </section>
+
+  <section class="doctor-teaser" aria-labelledby="doc-title">
+    <div class="wrap doc-grid">
+      <h2 id="doc-title">Already have a deck? Check it.</h2>
+      <p class="lede">Drop in a .pptx and get a score with fixes for tiny text, walls of words, weak contrast and slides that fight each other. The file never leaves your device.</p>
+      <p><a class="btn primary" href="/check">Check a deck</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { headlineOf, patternById } from '@slidelore/engine/core'
+  import { playOnHover, ready, reducedMotion, scale, show, specFor } from '../client/stage.ts'
+
+  const TRAY = [...document.querySelectorAll<HTMLButtonElement>('[data-slot]')]
+  const projector = document.querySelector<HTMLElement>('[data-projector]')!
+  const caption = document.querySelector<HTMLElement>('[data-caption]')!
+  const open = document.querySelector<HTMLAnchorElement>('[data-open]')!
+  const input = document.getElementById('say') as HTMLInputElement
+  let style = (document.querySelector('input[name="look"]:checked') as HTMLInputElement).value
+  let index = 0
+  let typedAt = 0
+
+  const content = (id: string) => {
+    const p = patternById(id)!
+    const field = headlineOf(p)
+    const words = input.value.trim()
+    return words && field ? { ...p.samples[0], [field]: words } : p.samples[0]
+  }
+
+  function project(play: boolean) {
+    const id = TRAY[index].dataset.slot!
+    show(projector, specFor(id, style, content(id)), play)
+    caption.textContent = patternById(id)!.name
+    open.href = `/m/${id}/${style}`
+    TRAY.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)))
+  }
+  function fillTray() {
+    for (const b of TRAY) show(b.querySelector('[data-screen]')!, specFor(b.dataset.slot!, style, content(b.dataset.slot!)))
+  }
+
+  scale()
+  playOnHover()
+  let fontsReady = false
+  ready([style]).then(() => { fontsReady = true; project(!reducedMotion()) })
+
+  let frame = 0
+  input.addEventListener('input', async () => {
+    typedAt = Date.now()
+    await ready([style])
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => { project(false); fillTray() })
+  })
+  document.querySelectorAll<HTMLInputElement>('input[name="look"]').forEach((r) => r.addEventListener('change', async () => {
+    style = r.value
+    await ready([style])
+    fillTray()
+    project(!reducedMotion())
+  }))
+  TRAY.forEach((b, i) => b.addEventListener('click', async () => { index = i; typedAt = Date.now(); await ready([style]); project(!reducedMotion()) }))
+
+  // The projector advances on its own, like a carousel, unless someone is typing or it is off screen.
+  let visible = true
+  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(projector)
+  if (!reducedMotion()) setInterval(() => {
+    if (!fontsReady || !visible || document.hidden || Date.now() - typedAt < 9000) return
+    index = (index + 1) % TRAY.length
+    project(true)
+  }, 5200)
+</script>
+
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: 'copy projector' 'copy tray'; gap: 1.5rem clamp(2rem, 5vw, 4.5rem); padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3rem, 6vw, 4.5rem); align-items: start; }
+  .hero-copy { grid-area: copy; display: grid; gap: 1.5rem; align-content: start; padding-top: .5rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .say input { font-size: var(--step-1); padding: .85rem 1rem; }
+  .projector { grid-area: projector; margin: 0; position: relative; }
+  .projector::before { content: ''; position: absolute; inset: -12% -8% -6%; background: radial-gradient(60% 55% at 50% 45%, color-mix(in srgb, var(--beam) 16%, transparent), transparent 70%); pointer-events: none; z-index: -1; }
+  .projector .screen { border-radius: 4px; box-shadow: 0 0 0 1px rgb(255 255 255 / .06), 0 30px 80px -30px color-mix(in srgb, var(--beam) 35%, transparent); }
+  :global([data-theme='table']) .projector .screen { box-shadow: 0 0 0 10px var(--mount), 0 0 0 11px #D7DDE4, 0 24px 50px -24px rgb(40 60 90 / .5); }
+  .projector-caption { display: flex; justify-content: space-between; gap: 1rem; margin-top: .9rem; color: var(--muted); font-size: .95rem; }
+  .tray { grid-area: tray; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(118px, 1fr); gap: .6rem; overflow-x: auto; padding: .4rem .2rem .8rem; scrollbar-width: thin; }
+  .tray-slot { background: var(--mount); border: 0; border-radius: 5px; padding: 5px 5px 12px; cursor: pointer; box-shadow: var(--mount-shadow); transition: transform .2s var(--ease); }
+  .tray-slot .screen { display: block; border-radius: 1px; }
+  .tray-slot[aria-pressed='true'] { transform: translateY(-5px); box-shadow: var(--mount-shadow), 0 0 0 2px var(--accent); }
+  .table-section { background: var(--wall); border-block: 1px solid var(--line); }
+  :global([data-theme='table']) .table-section { background: linear-gradient(#FDFEFF, #F2F6FA); }
+  .more { margin-top: 2.2rem; }
+  .how-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 2rem 4rem; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; counter-reset: s; }
+  .steps li { display: grid; gap: .4rem; padding-left: 3.2rem; position: relative; counter-increment: s; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: -.1rem; width: 2.1rem; height: 2.1rem; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); font-weight: 650; color: var(--accent); }
+  .ai-section { background: var(--wall); border-block: 1px solid var(--line); }
+  .ai-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem 4rem; align-items: center; }
+  .ai-grid pre { font-size: .95rem; }
+  .doc-grid { display: grid; gap: 1.2rem; justify-items: start; }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; grid-template-areas: 'copy' 'projector' 'tray'; }
+    .how-grid, .ai-grid { grid-template-columns: 1fr; }
+  }
+</style>

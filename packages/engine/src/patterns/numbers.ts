@@ -5,6 +5,7 @@ type Stat = { value: string; label: string; note: string }
 
 export const bigNumber: Pattern<{ kicker: string; number: string; label: string; context: string }> = {
   id: 'big-number',
+  headline: 'label',
   name: 'Big number',
   intent: 'numbers',
   summary: 'One number, huge, with what it means and why it matters.',

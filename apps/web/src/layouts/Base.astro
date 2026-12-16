@@ -1,0 +1,86 @@
+---
+import '@fontsource-variable/familjen-grotesk'
+import '../styles/site.css'
+import { fontFaceCss, SLIDE_CSS } from '@slidelore/engine/core'
+
+type Props = { title: string; description: string; path?: string; image?: string; jsonLd?: object; markdown?: string }
+const { title, description, path = Astro.url.pathname, image, jsonLd, markdown } = Astro.props
+const canonical = new URL(path, Astro.site).href
+const og = image ? new URL(image, Astro.site).href : new URL('/og.png', Astro.site).href
+const nav = [
+  ['/library', 'Library'],
+  ['/styles', 'Styles'],
+  ['/build', 'Build a deck'],
+  ['/check', 'Check a deck'],
+  ['/ai', 'For AI'],
+]
+const current = Astro.url.pathname
+---
+<!doctype html>
+<html lang="en" data-theme="stage">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Slidelore" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#111216" />
+    <script is:inline>
+      document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'table' : 'stage')
+    </script>
+    <style is:global set:html={fontFaceCss('/fonts') + SLIDE_CSS}></style>
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="Slidelore home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="5" fill="var(--mount)" /><rect x="6" y="8.5" width="20" height="12.5" rx="1" fill="var(--accent)" /><rect x="10" y="24" width="12" height="2.2" rx="1.1" fill="var(--mount-ink)" opacity=".45" /></svg>
+          Slidelore
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+        <nav class="nav" id="nav" aria-label="Main">
+          {nav.map(([href, label]) => <a href={href} aria-current={current.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle>Light</button>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-foot">
+      <div class="wrap">
+        <p>Slidelore is a free library of slide layouts for people and AI assistants. Every slide is original and yours to use.</p>
+        <nav aria-label="Footer">
+          <a href="/library">Library</a><a href="/ai">MCP and API</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/MaXiMo000/slidelore">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+    <script>
+      const root = document.documentElement
+      const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!
+      const label = () => (toggle.textContent = root.dataset.theme === 'stage' ? 'Light' : 'Dark')
+      label()
+      toggle.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'stage' ? 'table' : 'stage'
+        localStorage.setItem('theme', root.dataset.theme)
+        label()
+      })
+      const menu = document.querySelector<HTMLButtonElement>('.menu-toggle')!
+      const nav = document.getElementById('nav')!
+      menu.addEventListener('click', () => {
+        const open = !nav.hasAttribute('data-open')
+        nav.toggleAttribute('data-open', open)
+        menu.setAttribute('aria-expanded', String(open))
+      })
+    </script>
+  </body>
+</html>

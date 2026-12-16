@@ -1,0 +1,54 @@
+// Downloads, done entirely in the browser: nothing is uploaded.
+import { fontFaces, renderDeckHTML, styleById, type Spec } from '@slidelore/engine/core'
+
+export function download(name: string, data: BlobPart, type: string): void {
+  const url = URL.createObjectURL(new Blob([data], { type }))
+  const a = Object.assign(document.createElement('a'), { href: url, download: name })
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+}
+
+export const fileName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'slides'
+
+export async function downloadPPTX(specs: Spec[], title: string): Promise<void> {
+  const { renderPPTX } = await import('@slidelore/engine/pptx')
+  const bytes = await renderPPTX(specs, { title })
+  download(`${fileName(title)}.pptx`, bytes, 'application/vnd.openxmlformats-officedocument.presentationml.presentation')
+}
+
+async function embeddedFonts(styleId: string): Promise<string> {
+  const faces = fontFaces([styleById(styleId)!])
+  const rules = await Promise.all(faces.map(async (f) => {
+    const buf = new Uint8Array(await (await fetch(`/fonts/${f.file}`)).arrayBuffer())
+    let bin = ''
+    for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+    return `@font-face{font-family:'${f.family}';font-weight:${f.weight};font-style:${f.italic ? 'italic' : 'normal'};src:url(data:font/woff2;base64,${btoa(bin)}) format('woff2')}`
+  }))
+  return rules.join('')
+}
+
+export async function downloadHTML(specs: Spec[], title: string, styleId: string): Promise<void> {
+  const html = renderDeckHTML(specs, { title, fontCss: await embeddedFonts(styleId) })
+  download(`${fileName(title)}.html`, html, 'text/html')
+}
+
+/** Runs an async action from a button, showing progress and errors inline. */
+export function action(button: HTMLButtonElement, status: HTMLElement, run: () => Promise<string | void>): void {
+  button.addEventListener('click', async () => {
+    const label = button.textContent
+    button.disabled = true
+    button.textContent = 'Working…'
+    status.textContent = ''
+    try {
+      const msg = await run()
+      if (msg) status.textContent = msg
+    } catch (e) {
+      status.textContent = `Could not finish: ${(e as Error).message}`
+    } finally {
+      button.disabled = false
+      button.textContent = label
+    }
+  })
+}

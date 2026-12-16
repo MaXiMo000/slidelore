@@ -1,0 +1,17 @@
+{
+  "name": "@slidelore/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fonts": "node ../../scripts/copy-fonts.ts",
+    "dev": "npm run fonts && astro dev",
+    "build": "npm run fonts && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
+    "@slidelore/engine": "*",
+    "astro": "^7.5.2"
+  }
+}

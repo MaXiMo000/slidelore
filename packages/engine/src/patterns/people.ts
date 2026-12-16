@@ -3,6 +3,7 @@ import { body, columns, display, ellipse, header, initials, label, step, strong 
 
 export const quote: Pattern<{ quote: string; author: string; role: string }> = {
   id: 'quote',
+  headline: 'quote',
   name: 'Quote',
   intent: 'people',
   summary: 'One strong quote, set large, with who said it.',
