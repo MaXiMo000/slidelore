@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import JSZip from 'jszip'
-import { build, compose, ComposeError, contrast, fitSpec, fitText, lintSpec, normalize, parseOutline, patterns, readable, renderHTML, renderPPTX, styles, type TextEl } from '../src/index.ts'
+import { build, checkDeck, compose, ComposeError, contrast, DeckReadError, fitSpec, fitText, lintSpec, normalize, parseOutline, patterns, readable, readPPTX, renderHTML, renderPPTX, styles, type TextEl } from '../src/index.ts'
 import { nodeMeasure } from '../src/measure-node.ts'
 
 const measure = nodeMeasure()
@@ -124,5 +124,54 @@ describe('colour', () => {
       assert.ok(contrast(c, s.color.bg) >= 4.5 && contrast(c, s.color.surface) >= 4.5, `${s.id} ${c}`)
     }
     assert.ok(contrast(readable('#FFFF00', ['#FFFFFF']), '#FFFFFF') >= 4.5)
+  })
+})
+
+describe('pptx reader and doctor', () => {
+  it('reads back what the renderer wrote: positions, sizes, colours', async () => {
+    const specs = compose([{ pattern: 'big-number' }, { pattern: 'three-pillars' }], 'swiss-paper').map((s) => fitSpec(s, measure).spec)
+    const deck = await readPPTX(await renderPPTX(specs))
+    assert.equal(deck.slides.length, 2)
+    assert.equal(deck.slides[0].bg, '#F4F1EA')
+    const num = specs[0].elements.find((e) => e.id === 'number') as TextEl
+    const read = deck.slides[0].elements.find((e) => e.name === 'number')!
+    assert.ok(Math.abs(read.box.x - num.box.x) < 1 && Math.abs(read.box.w - num.box.w) < 1)
+    assert.equal(read.runs[0].size, num.style.size / 2)
+    assert.equal(read.runs[0].color, num.style.color.toUpperCase())
+    assert.equal(read.runs[0].font, 'Archivo')
+  })
+
+  it('resolves placeholder position and size from the layout when the slide omits them', async () => {
+    const zip = await JSZip.loadAsync(await renderPPTX(compose([{ pattern: 'title' }], 'gallery')))
+    const slide = await zip.file('ppt/slides/slide1.xml')!.async('string')
+    // Turn the first shape into a title placeholder with no own geometry or size.
+    const edited = slide.replace(/<p:sp>([\s\S]*?)<p:nvPr><\/p:nvPr>([\s\S]*?)<a:xfrm>[\s\S]*?<\/a:xfrm>/, '<p:sp>$1<p:nvPr><p:ph type="title"/></p:nvPr>$2').replace(/ sz="\d+"/, '')
+    zip.file('ppt/slides/slide1.xml', edited)
+    const layoutPath = 'ppt/slideLayouts/slideLayout1.xml'
+    const layout = await zip.file(layoutPath)!.async('string')
+    zip.file(layoutPath, layout.replace('<p:spTree>', '<p:spTree><p:sp><p:nvSpPr><p:cNvPr id="90" name="Title PH"/><p:cNvSpPr/><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="914400" y="457200"/><a:ext cx="9144000" cy="1371600"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr><a:defRPr sz="5400"/></a:lvl1pPr></a:lstStyle><a:p/></p:txBody></p:sp>'))
+    const deck = await readPPTX(await zip.generateAsync({ type: 'uint8array' }))
+    const ph = deck.slides[0].elements.find((e) => e.placeholder === 'title')!
+    assert.ok(ph, 'title placeholder found')
+    assert.ok(Math.abs(ph.box.x - 144) < 1 && Math.abs(ph.box.w - 1440) < 1)
+    assert.equal(ph.runs[0].size, 54)
+  })
+
+  it('scores a clean Slidelore deck highly and flags a bad slide', async () => {
+    const clean = compose(patterns.slice(0, 8).map((p) => ({ pattern: p.id })), 'night-editorial').map((s) => fitSpec(s, measure).spec)
+    const good = checkDeck(await readPPTX(await renderPPTX(clean)))
+    assert.ok(good.score >= 90, `clean deck scored ${good.score}: ${good.findings.map((f) => f.message).join('; ')}`)
+
+    const bad = clean[0]
+    const t = bad.elements.find((e) => e.kind === 'text') as TextEl
+    const messy = { ...bad, elements: [...bad.elements, { ...t, id: 'wall', text: 'word '.repeat(120), box: { ...t.box, y: t.box.y + 4 }, style: { ...t.style, size: 18, color: '#2A2A2A' } }] }
+    const report = checkDeck(await readPPTX(await renderPPTX([messy])))
+    const rules = new Set(report.findings.map((f) => f.rule))
+    for (const r of ['tiny-text', 'wordy', 'contrast', 'overlap']) assert.ok(rules.has(r), `expected ${r}`)
+    assert.ok(report.score < good.score)
+  })
+
+  it('rejects files that are not presentations', async () => {
+    await assert.rejects(readPPTX(new TextEncoder().encode('hello')), DeckReadError)
   })
 })

@@ -9,3 +9,5 @@ export { renderHTML, fontsOf, SLIDE_CSS, PREVIEW_STEP_GAP } from './render/html.
 export { renderPPTX } from './render/pptx.ts'
 export { compose, normalize, contentFor, ComposeError, LIMITS, type SlideInput } from './compose.ts'
 export { parseOutline, type Outline } from './outline.ts'
+export { readPPTX, DeckReadError, type Deck, type DeckSlide, type DeckElement, type DeckRun } from './pptx-read.ts'
+export { checkDeck, type Report, type Finding, type Severity } from './doctor.ts'

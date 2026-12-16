@@ -19,7 +19,7 @@ export function display(id: string, role: string, box: Box, text: string, s: Sty
 export function body(id: string, role: string, box: Box, text: string, s: Style, size: number, extra: Partial<TextStyle> = {}, anim?: Anim): TextEl {
   return {
     id, role, box, kind: 'text', text, anim,
-    style: { font: s.font.text, size, weight: s.font.textWeight, color: s.color.muted, lineHeight: 1.4, fit: { min: Math.round(size * 0.75) }, ...extra },
+    style: { font: s.font.text, size, weight: s.font.textWeight, color: s.color.muted, lineHeight: 1.4, fit: { min: Math.max(24, Math.round(size * 0.8)) }, ...extra },
   }
 }
 
@@ -29,7 +29,7 @@ export const strong = (id: string, role: string, box: Box, text: string, s: Styl
 
 /** Small uppercase label, e.g. a kicker above a title. */
 export const label = (id: string, role: string, box: Box, text: string, s: Style, extra: Partial<TextStyle> = {}, anim?: Anim) =>
-  body(id, role, box, text, s, 26, { weight: 600, color: s.color.accentText, tracking: 3, upper: true, lineHeight: 1.2, fit: { min: 20 }, ...extra }, anim)
+  body(id, role, box, text, s, 28, { weight: 600, color: s.color.accentText, tracking: 3, upper: true, lineHeight: 1.2, fit: { min: 24 }, ...extra }, anim)
 
 export const rect = (id: string, role: string, box: Box, look: Pick<RectEl, 'fill' | 'stroke' | 'radius'>, anim?: Anim): RectEl => ({ id, role, box, kind: 'rect', ...look, anim })
 export const ellipse = (id: string, role: string, box: Box, look: Pick<EllipseEl, 'fill' | 'stroke'>, anim?: Anim): EllipseEl => ({ id, role, box, kind: 'ellipse', ...look, anim })
