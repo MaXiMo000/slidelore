@@ -1,0 +1,10 @@
+{
+  "name": "slidelore",
+  "version": "0.1.0",
+  "description": "Make presentations that look designed: proven slide layouts, 12 looks, editable PowerPoint output and a deck checker, through the Slidelore MCP server.",
+  "author": { "name": "Slidelore", "url": "https://slidelore.com" },
+  "homepage": "https://slidelore.com",
+  "repository": "https://github.com/MaXiMo000/slidelore",
+  "license": "MIT",
+  "keywords": ["slides", "presentation", "powerpoint", "pptx", "deck", "pitch deck", "keynote"]
+}

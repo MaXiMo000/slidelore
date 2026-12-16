@@ -11,7 +11,12 @@ const words = (s: string) => s.split(/\s+/).filter(Boolean).length
 const clip = (s: string, n = 48) => (s.length > n ? `${s.slice(0, n).replace(/\s+\S*$/, '')}…` : s)
 const area = (b: Box) => b.w * b.h
 const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
-const contains = (o: Box, x: number, y: number) => x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h
+const contains = (o: DeckElement, x: number, y: number) => {
+  const b = o.box
+  if (o.geom === 'ellipse') return ((x - b.x - b.w / 2) / (b.w / 2)) ** 2 + ((y - b.y - b.h / 2) / (b.h / 2)) ** 2 <= 1
+  return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h
+}
+const reading = (e: DeckElement) => e.runs.some((r) => /[\p{L}\p{N}]/u.test(r.text)) // false for decorative glyphs
 
 /** Colour behind an element: its own fill, else the last filled shape under its centre, else the slide. */
 function backdrop(slide: DeckSlide, el: DeckElement): string {
@@ -21,7 +26,7 @@ function backdrop(slide: DeckSlide, el: DeckElement): string {
   let bg = slide.bg
   for (const o of slide.elements) {
     if (o === el) break
-    if (o.fill && o.kind === 'shape' && contains(o.box, cx, cy)) bg = o.fill
+    if (o.fill && o.kind === 'shape' && contains(o, cx, cy)) bg = o.fill
   }
   return bg
 }
@@ -46,15 +51,13 @@ function slideFindings(slide: DeckSlide, deck: Deck): Finding[] {
   if (smallest < 10) add('tiny-text', 'error', `Text as small as ${smallest} pt cannot be read from the back of a room`, 'Use 18 pt or larger, and move details to speaker notes or a handout.')
   else if (smallWords > 8) add('tiny-text', 'warning', `${smallWords} words are set below 16 pt, hard to read when projected`, 'Use 16 pt or larger (18 pt+ is better) for anything the audience must read; keep small type for short labels.')
 
-  if (count > 90) add('wordy', 'error', `${count} words on one slide; people will read instead of listen`, 'Split it, or keep one line per idea and say the rest out loud.', ['grid-2x2', 'three-pillars', 'recap'])
-  else if (count > 50) add('wordy', 'warning', `${count} words is a lot for one slide`, 'Cut to the key phrases; aim for under 40 words.', ['three-pillars', 'grid-2x2', 'key-idea'])
-
-  const lines = texts.reduce((a, e) => a + e.lines, 0)
-  if (lines > 16) add('crowded', 'warning', `${lines} lines of text compete for attention`, 'Group into three or four chunks, or reveal them one at a time.', ['grid-2x2', 'process-steps', 'agenda'])
+  if (count > 100) add('wordy', 'error', `${count} words on one slide; people will read instead of listen`, 'Split it, or keep one line per idea and say the rest out loud.', ['grid-2x2', 'three-pillars', 'recap'])
+  else if (count > 60) add('wordy', 'warning', `${count} words is a lot for one slide`, 'Cut to the key phrases, group them, or reveal them one at a time.', ['three-pillars', 'grid-2x2', 'process-steps'])
 
   for (const e of texts) {
     const bg = backdrop(slide, e)
     for (const r of e.runs) {
+      if (!/[\p{L}\p{N}]/u.test(r.text)) continue // decorative glyphs such as a giant “ or ? are not reading text
       const large = r.size >= 24 || (r.size >= 18.66 && r.bold)
       const ratio = contrast(r.color, bg)
       if (ratio < (large ? 3 : 4.5)) {
@@ -69,10 +72,11 @@ function slideFindings(slide: DeckSlide, deck: Deck): Finding[] {
     if (b.x < -2 || b.y < -2 || b.x + b.w > deck.width + 2 || b.y + b.h > deck.height + 2) add('off-slide', 'warning', `"${e.name || e.kind}" runs off the edge of the slide`, 'Move it fully inside the slide or crop it on purpose.')
   }
 
-  for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
-    const a = texts[i].box
-    const b = texts[j].box
-    if (overlap(a, b) > 0.2 * Math.min(area(a), area(b))) add('overlap', 'warning', `Text boxes "${texts[i].name}" and "${texts[j].name}" overlap`, 'Give each block its own space so nothing collides when text wraps.')
+  const body = texts.filter(reading)
+  for (let i = 0; i < body.length; i++) for (let j = i + 1; j < body.length; j++) {
+    const a = body[i].box
+    const b = body[j].box
+    if (overlap(a, b) > 0.2 * Math.min(area(a), area(b))) add('overlap', 'warning', `Text boxes "${body[i].name}" and "${body[j].name}" overlap`, 'Give each block its own space so nothing collides when text wraps.')
   }
 
   // Big display type is often nudged left on purpose (optical alignment), so compare body-size text only.

@@ -8,7 +8,7 @@ export function getStaticPaths() {
 }
 const p = patternById(Astro.params.pattern!)!
 ---
-<Base title={`${p.name} slide in ${styles.length} looks | Slidelore`} description={`${p.summary} ${p.whenToUse}`} path={`/p/${p.id}`} markdown={`/p/${p.id}.md`}>
+<Base title={`${p.name} slide in ${styles.length} looks | Slidelore`} description={`${p.summary} ${p.whenToUse}`} path={`/p/${p.id}`} markdown={`/p/${p.id}.md`} image={`/media/${p.id}/night-editorial.jpg`}>
   <div class="wrap page">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/library">Library</a> / <a href={`/library?intent=${p.intent}`}>{INTENT_NAMES[p.intent]}</a> / <span aria-current="page">{p.name}</span></nav>
     <header class="page-head">

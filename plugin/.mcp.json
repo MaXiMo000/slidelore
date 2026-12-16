@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "slidelore": { "command": "npx", "args": ["-y", "slidelore", "mcp"] }
+  }
+}

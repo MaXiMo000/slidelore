@@ -60,7 +60,7 @@ export const marketSize: Pattern<{ kicker: string; title: string; body: string; 
     // Each label sits in its own band: top of the outer ring, top of the middle ring, centre of the core.
     const tag = (id: string, y: number, w: number, v: { value: string; label: string }, n: number, color: string, size = 56) => [
       display(`${id}-value`, 'value', { x: cx + (d - w) / 2, y, w, h: size * 1.15 }, v.value, s, size, { align: 'center', color, upper: false, lineHeight: 1.1, fit: { min: 36 } }, step(s, n, 1)),
-      body(`${id}-label`, 'label', { x: cx + (d - w) / 2, y: y + size * 1.15, w, h: 64 }, v.label, s, 24, { align: 'center', color, lineHeight: 1.2, fit: { min: 20 } }, step(s, n, 2)),
+      body(`${id}-label`, 'label', { x: cx + (d - w) / 2, y: y + size * 1.15, w, h: id === 'som' ? 64 : 32 }, v.label, s, 24, { align: 'center', color, lineHeight: 1.2, fit: { min: 20 } }, step(s, n, 2)),
     ]
     return [
       label('kicker', 'kicker', { x: m, y: 280, w: cx - m - 80, h: 40 }, c.kicker, s, {}, step(s, 0, 0)),
@@ -69,8 +69,8 @@ export const marketSize: Pattern<{ kicker: string; title: string; body: string; 
       ring('tam', 1, s.color.surface, 1),
       ring('sam', 0.64, mid, 2),
       ring('som', 0.34, s.color.accent, 3),
-      ...tag('tam', cy + 28, d * 0.36, c.tam, 1, s.color.ink),
-      ...tag('sam', cy + d * 0.18 + 22, d * 0.36, c.sam, 2, s.color.ink),
+      ...tag('tam', cy + 26, d * 0.5, c.tam, 1, s.color.ink, 52),
+      ...tag('sam', cy + d * 0.18 + 16, d * 0.5, c.sam, 2, s.color.ink, 46),
       ...tag('som', cy + d / 2 - 70, d * 0.28, c.som, 3, s.color.onAccent, 52),
     ]
   },

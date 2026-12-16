@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.slidelore/slidelore",
+  "title": "Slidelore",
+  "description": "Designed, animated, editable slide decks: find proven slide layouts and build PowerPoint decks.",
+  "version": "0.1.0",
+  "websiteUrl": "https://slidelore.com",
+  "repository": { "url": "https://github.com/MaXiMo000/slidelore", "source": "github", "subfolder": "packages/cli" },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "slidelore",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "packageArguments": [{ "type": "positional", "value": "mcp" }]
+    }
+  ],
+  "remotes": [{ "type": "streamable-http", "url": "https://slidelore.com/mcp" }]
+}

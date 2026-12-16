@@ -27,3 +27,9 @@ out/
 
 # Generated site fonts (copied from packages/engine/fonts)
 apps/web/public/fonts/
+apps/web/public/media/
+apps/web/public/og.png
+
+# CLI build output
+packages/cli/dist/
+packages/cli/fonts/

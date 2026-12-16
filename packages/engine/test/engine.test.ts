@@ -167,7 +167,7 @@ describe('pptx reader and doctor', () => {
   })
 
   it('scores a clean Slidelore deck highly and flags a bad slide', async () => {
-    const clean = compose(patterns.slice(0, 8).map((p) => ({ pattern: p.id })), 'night-editorial').map((s) => fitSpec(s, measure).spec)
+    const clean = compose(patterns.map((p) => ({ pattern: p.id })), 'night-editorial').map((s) => fitSpec(s, measure).spec)
     const good = checkDeck(await readPPTX(await renderPPTX(clean)))
     assert.ok(good.score >= 90, `clean deck scored ${good.score}: ${good.findings.map((f) => f.message).join('; ')}`)
 

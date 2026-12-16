@@ -4,7 +4,8 @@ import { TOOL_DOCS } from '@slidelore/engine/core'
 
 const remote = new URL('/mcp', Astro.site).href
 const clients: { name: string; how: string; code: string }[] = [
-  { name: 'Claude Code', how: 'Run once in your terminal:', code: 'claude mcp add slidelore -- npx -y slidelore mcp' },
+  { name: 'Claude Code plugin', how: 'Adds the MCP server and a skill that kicks in whenever you ask for slides. In Claude Code:', code: '/plugin marketplace add MaXiMo000/slidelore\n/plugin install slidelore@slidelore' },
+  { name: 'Claude Code', how: 'Or just the MCP server, run once in your terminal:', code: 'claude mcp add slidelore -- npx -y slidelore mcp' },
   { name: 'Claude (web and desktop)', how: 'Settings, Connectors, Add custom connector, then paste:', code: remote },
   { name: 'ChatGPT', how: 'Settings, Apps and Connectors, add a custom connector (developer mode), then paste:', code: remote },
   { name: 'Cursor', how: 'Add to .cursor/mcp.json:', code: '{\n  "mcpServers": {\n    "slidelore": { "command": "npx", "args": ["-y", "slidelore", "mcp"] }\n  }\n}' },

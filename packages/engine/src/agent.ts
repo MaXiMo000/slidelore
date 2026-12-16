@@ -7,7 +7,7 @@ import { styleById, styles } from './styles/index.ts'
 export const SITE = (typeof process !== 'undefined' && process.env?.SLIDELORE_URL) || 'https://slidelore.com'
 
 export const momentUrl = (pattern: string, style: string, site = SITE) => `${site}/m/${pattern}/${style}`
-export const posterUrl = (pattern: string, style: string, site = SITE) => `${site}/media/${pattern}/${style}.webp`
+export const posterUrl = (pattern: string, style: string, site = SITE) => `${site}/media/${pattern}/${style}.jpg`
 
 /** Tool descriptions shared by the local (stdio) and remote (HTTP) MCP servers. */
 export const TOOL_DOCS = {

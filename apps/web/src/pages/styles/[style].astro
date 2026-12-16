@@ -10,7 +10,7 @@ const s = styleById(Astro.params.style!)!
 const colors: [string, string][] = [['Background', s.color.bg], ['Surface', s.color.surface], ['Ink', s.color.ink], ['Soft text', s.color.muted], ['Accent', s.color.accent], ['Lines', s.color.line]]
 const moves = { rise: 'rise into place', wipe: 'wipe in', fade: 'fade in' }[s.motion.effect]
 ---
-<Base title={`${s.name} slide style | Slidelore`} description={`${s.name}: ${s.font.display} with ${s.font.text}, ${s.mood.join(', ')}. ${patterns.length} free slide layouts in this look.`} path={`/styles/${s.id}`}>
+<Base title={`${s.name} slide style | Slidelore`} description={`${s.name}: ${s.font.display} with ${s.font.text}, ${s.mood.join(', ')}. ${patterns.length} free slide layouts in this look.`} path={`/styles/${s.id}`} image={`/media/title/${s.id}.jpg`}>
   <div class="wrap page">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/styles">Styles</a> / <span aria-current="page">{s.name}</span></nav>
     <header class="page-head">

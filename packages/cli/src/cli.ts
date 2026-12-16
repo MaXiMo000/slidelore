@@ -7,7 +7,7 @@ import { listPatterns, listStyles, momentUrl, searchSlides, type SlideInput } fr
 import { buildMcpServer } from '@slidelore/engine/mcp'
 import { buildDeck, FONT_TIP, localBackend, slug, writeDeck } from './local.ts'
 
-const VERSION = '0.1.0'
+const VERSION = process.env.SLIDELORE_VERSION ?? '0.0.0-dev' // replaced at build time
 
 const HELP = `Slidelore ${VERSION}: great slides for people and AI agents. https://slidelore.com
 

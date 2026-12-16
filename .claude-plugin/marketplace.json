@@ -1,0 +1,11 @@
+{
+  "name": "slidelore",
+  "owner": { "name": "Slidelore", "url": "https://slidelore.com" },
+  "plugins": [
+    {
+      "name": "slidelore",
+      "source": "./plugin",
+      "description": "Designed, animated, editable presentations from Claude: proven slide layouts, 12 looks, PowerPoint output and a deck checker."
+    }
+  ]
+}

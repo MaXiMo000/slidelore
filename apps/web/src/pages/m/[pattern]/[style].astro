@@ -18,11 +18,11 @@ const description = `${p.summary} ${p.whenToUse} Free, editable in PowerPoint, K
 const url = `/m/${p.id}/${s.id}`
 const ld = {
   '@context': 'https://schema.org', '@type': 'CreativeWork', name: `${p.name} slide (${s.name})`, description: p.summary,
-  url: new URL(url, Astro.site).href, genre: 'Presentation slide template', isAccessibleForFree: true, license: 'https://creativecommons.org/licenses/by/4.0/',
+  url: new URL(url, Astro.site).href, image: new URL(`/media/${p.id}/${s.id}.jpg`, Astro.site).href, genre: 'Presentation slide template', isAccessibleForFree: true, license: 'https://creativecommons.org/licenses/by/4.0/',
   keywords: p.tags.join(', '), creator: { '@type': 'Organization', name: 'Slidelore', url: Astro.site?.href },
 }
 ---
-<Base title={title} description={description} path={url} jsonLd={ld} markdown={`${url}.md`}>
+<Base title={title} description={description} path={url} jsonLd={ld} markdown={`${url}.md`} image={`/media/${p.id}/${s.id}.jpg`}>
   <div class="wrap moment" data-pattern={p.id} data-style={s.id}>
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/library">Library</a> / <a href={`/library?intent=${p.intent}`}>{family}</a> / <span aria-current="page">{p.name}</span></nav>
 

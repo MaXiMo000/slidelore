@@ -1,11 +1,45 @@
 {
   "name": "slidelore",
   "version": "0.1.0",
+  "mcpName": "com.slidelore/slidelore",
+  "description": "Designed, animated, editable slide decks for people and AI assistants: search slide layouts, compose PowerPoint decks from an outline, check decks, and run the Slidelore MCP server.",
+  "keywords": [
+    "slides",
+    "presentation",
+    "powerpoint",
+    "pptx",
+    "keynote",
+    "google slides",
+    "mcp",
+    "model context protocol",
+    "claude",
+    "ai agents",
+    "deck"
+  ],
+  "homepage": "https://slidelore.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MaXiMo000/slidelore.git",
+    "directory": "packages/cli"
+  },
+  "bugs": "https://github.com/MaXiMo000/slidelore/issues",
   "type": "module",
   "bin": {
-    "slidelore": "./src/cli.ts"
+    "slidelore": "dist/cli.js"
   },
-  "dependencies": {
+  "files": [
+    "dist",
+    "fonts",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.ts",
+    "prepublishOnly": "node build.ts"
+  },
+  "devDependencies": {
     "@slidelore/engine": "*"
   }
 }
