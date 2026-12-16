@@ -4,6 +4,8 @@ import sitemap from '@astrojs/sitemap'
 export default defineConfig({
   site: process.env.SLIDELORE_URL ?? 'https://slidelore.com',
   integrations: [sitemap()],
+  // The dev toolbar overlaps slides in local previews and QA screenshots.
+  devToolbar: { enabled: false },
   trailingSlash: 'never',
   build: { format: 'file' },
   vite: {
