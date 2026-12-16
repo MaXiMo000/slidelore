@@ -12,6 +12,10 @@ const SYNONYMS: Record<string, string[]> = {
   founders: ['team'], about: ['team'], testimonial: ['quote'], review: ['quote', 'recap'], summary: ['recap'], takeaway: ['recap', 'idea'],
   price: ['pricing'], cost: ['pricing'], fundraising: ['ask', 'funding'], investors: ['pitch', 'ask', 'traction'], pitch: ['problem', 'market', 'ask', 'traction'],
   lesson: ['teaching', 'question', 'recap', 'idea'], class: ['teaching'], students: ['teaching'], quiz: ['question'],
+  questions: ['faq', 'question'], glossary: ['definition'], term: ['definition'], code: ['snippet', 'developer'], api: ['code', 'developer'],
+  timetable: ['schedule'], itinerary: ['schedule'], prioritize: ['matrix', 'quadrant'], priorities: ['matrix', 'roadmap'], overlap: ['venn'],
+  hierarchy: ['pyramid'], layers: ['pyramid'], loop: ['cycle'], flywheel: ['cycle'], dashboard: ['kpi', 'metrics'], leaderboard: ['ranking'],
+  top: ['ranking'], trend: ['line', 'chart'], drop: ['funnel'], reviews: ['testimonials', 'quote'], tradeoffs: ['pros', 'cons'],
   // style moods
   dark: ['dark'], light: ['light'], minimal: ['minimal', 'clean'], fun: ['playful'], serious: ['formal', 'serious'], tech: ['technical', 'developer'], luxury: ['premium', 'elegant'],
 }

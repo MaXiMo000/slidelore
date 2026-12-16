@@ -8,8 +8,8 @@ const inch = (px: number) => px / PX_PER_IN
 const pt = (px: number) => px / 2 // 1920 px canvas = 960 pt wide
 const hex = (c: string) => c.replace('#', '').toUpperCase()
 
-const paint = (fill?: string, stroke?: Stroke) => ({
-  fill: fill ? { color: hex(fill) } : { type: 'none' as const },
+const paint = (fill?: string, stroke?: Stroke, opacity = 1) => ({
+  fill: fill ? { color: hex(fill), transparency: Math.round((1 - opacity) * 100) } : { type: 'none' as const },
   line: stroke ? { color: hex(stroke.color), width: pt(stroke.width) } : { type: 'none' as const },
 })
 
@@ -38,12 +38,12 @@ function addElement(pptx: PptxGenJS, slide: PptxGenJS.Slide, el: Element): void 
     case 'rect':
       slide.addShape(el.radius ? pptx.ShapeType.roundRect : pptx.ShapeType.rect, {
         ...at,
-        ...paint(el.fill, el.stroke),
+        ...paint(el.fill, el.stroke, el.opacity),
         rectRadius: el.radius ? Math.min(0.5, el.radius / Math.min(w, h)) : undefined,
       })
       return
     case 'ellipse':
-      slide.addShape(pptx.ShapeType.ellipse, { ...at, ...paint(el.fill, el.stroke) })
+      slide.addShape(pptx.ShapeType.ellipse, { ...at, ...paint(el.fill, el.stroke, el.opacity) })
       return
     case 'chart': {
       const c = el.chart

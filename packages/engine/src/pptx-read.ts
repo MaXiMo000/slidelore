@@ -4,7 +4,7 @@ import { W, type Box } from './spec.ts'
 
 /** A text run as the audience sees it, with inherited size, font and colour resolved. */
 export type DeckRun = { text: string; size: number; font: string; color: string; bold: boolean } // size in pt
-export type DeckElement = { kind: 'text' | 'shape' | 'picture' | 'table' | 'chart' | 'other'; name: string; placeholder?: string; geom?: string; box: Box; fill?: string; runs: DeckRun[]; lines: number }
+export type DeckElement = { kind: 'text' | 'shape' | 'picture' | 'table' | 'chart' | 'other'; name: string; placeholder?: string; geom?: string; box: Box; fill?: string; fillOpacity?: number; runs: DeckRun[]; lines: number }
 export type DeckSlide = { index: number; bg: string; elements: DeckElement[] }
 /** Slide geometry in px, scaled so the slide is 1920 px wide like Slidelore specs. */
 export type Deck = { width: number; height: number; slides: DeckSlide[] }
@@ -163,9 +163,11 @@ function walk(tree: X, ctx: Ctx, tx: Tx, out: DeckElement[]): void {
     const box = boxOf(xfrm, ctx.scale)
     if (!box) continue
     const { runs, lines } = textRuns(sp, ph, ctx)
-    const fill = colorOf(sp['p:spPr']?.['a:solidFill'], ctx.theme, ctx.map)
+    const solid = sp['p:spPr']?.['a:solidFill']
+    const fill = colorOf(solid, ctx.theme, ctx.map)
+    const alpha = (solid?.['a:srgbClr'] ?? solid?.['a:schemeClr'] ?? solid?.['a:sysClr'])?.['a:alpha']?.val
     const geom = sp['p:spPr']?.['a:prstGeom']?.prst
-    out.push({ kind: runs.length ? 'text' : 'shape', name: String(sp['p:nvSpPr']?.['p:cNvPr']?.name ?? ''), placeholder: ph?.type, geom, box: tx(box), fill, runs, lines })
+    out.push({ kind: runs.length ? 'text' : 'shape', name: String(sp['p:nvSpPr']?.['p:cNvPr']?.name ?? ''), placeholder: ph?.type, geom, box: tx(box), fill, fillOpacity: alpha === undefined ? undefined : Number(alpha) / 100000, runs, lines })
   }
   for (const pic of tree?.['p:pic'] ?? []) {
     const box = boxOf(pic['p:spPr']?.['a:xfrm'], ctx.scale)

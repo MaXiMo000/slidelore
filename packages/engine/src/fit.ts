@@ -5,6 +5,12 @@ export type Measure = (text: string, f: { font: string; weight: number; size: nu
 
 type Wrapped = { lines: string[]; widest: number }
 
+/** Preformatted text: the given lines exactly, measured as-is. */
+function asIs(text: string, width: (s: string) => number): Wrapped {
+  const ls = text.split('\n')
+  return { lines: ls, widest: Math.max(0, ...ls.map(width)) }
+}
+
 function wrap(text: string, maxW: number, width: (s: string) => number): Wrapped {
   const lines: string[] = []
   let widest = 0
@@ -33,11 +39,13 @@ export function fitText(el: TextEl, measure: Measure): { el: TextEl; overflow: b
     const s = size
     const tracking = (t.tracking ?? 0) * (s / t.size)
     const width = (str: string) => measure(str, { font: t.font, weight: t.weight, size: s, italic: t.italic }) + tracking * str.length
-    w = wrap(text, el.box.w, width)
-    const fits = w.lines.length * s * t.lineHeight <= el.box.h + 0.5 && w.widest <= el.box.w + 0.5
+    // Fit to 98% of the width: browsers and Office round glyph advances slightly differently.
+    const maxW = el.box.w * 0.98
+    w = t.pre ? asIs(text, width) : wrap(text, maxW, width)
+    const fits = w.lines.length * s * t.lineHeight <= el.box.h + 0.5 && w.widest <= maxW
     if (fits || size === min) {
       let lines = w.lines
-      if (t.fit?.balance && lines.length > 1) lines = balance(text, el.box.w, lines.length, width)
+      if (t.fit?.balance && !t.pre && lines.length > 1) lines = balance(text, maxW, lines.length, width)
       const tracked = t.tracking ? Math.round(tracking * 100) / 100 : undefined
       return {
         el: { ...el, style: { ...t, size, tracking: tracked }, lines: t.fit?.balance ? (t.upper ? restoreCase(el.text, lines) : lines) : undefined },

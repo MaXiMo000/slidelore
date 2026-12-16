@@ -23,7 +23,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 const justify = { top: 'flex-start', middle: 'center', bottom: 'flex-end' } as const
 
-function textCss(t: TextStyle): string {
+function textCss(t: TextStyle, fixedLines: boolean): string {
   return [
     `font-family:'${t.font}',system-ui,sans-serif`,
     `font-size:${t.size}px`,
@@ -35,10 +35,13 @@ function textCss(t: TextStyle): string {
     `justify-content:${justify[t.valign ?? 'top']}`,
     t.italic ? 'font-style:italic' : '',
     t.upper ? 'text-transform:uppercase' : '',
+    // Lines chosen by the fitter (or code) must not be re-wrapped by the browser.
+    t.pre || fixedLines ? 'white-space:pre' : '',
   ].filter(Boolean).join(';')
 }
 
-const paint = (fill?: string, stroke?: Stroke) => [fill ? `background:${fill}` : '', stroke ? `border:${stroke.width}px solid ${stroke.color}` : ''].filter(Boolean).join(';') || 'background:none'
+const paint = (fill?: string, stroke?: Stroke, opacity = 1) =>
+  [fill ? `background:${opacity < 1 ? `color-mix(in srgb, ${fill} ${Math.round(opacity * 100)}%, transparent)` : fill}` : '', stroke ? `border:${stroke.width}px solid ${stroke.color}` : ''].filter(Boolean).join(';') || 'background:none'
 
 function elementHTML(el: Element, spec: Spec, present: boolean): string {
   const { x, y, w, h } = el.box
@@ -56,11 +59,11 @@ function elementHTML(el: Element, spec: Spec, present: boolean): string {
   }
   switch (el.kind) {
     case 'text':
-      return `<div class="${cls} sl-text" ${attrs} style="${pos};${textCss(el.style)}${anim}">${esc(el.lines ? el.lines.join('\n') : el.text)}</div>`
+      return `<div class="${cls} sl-text" ${attrs} style="${pos};${textCss(el.style, !!el.lines)}${anim}">${esc(el.lines ? el.lines.join('\n') : el.text)}</div>`
     case 'rect':
-      return `<div class="${cls}" ${attrs} style="${pos};${paint(el.fill, el.stroke)};border-radius:${el.radius ?? 0}px${anim}"></div>`
+      return `<div class="${cls}" ${attrs} style="${pos};${paint(el.fill, el.stroke, el.opacity)};border-radius:${el.radius ?? 0}px${anim}"></div>`
     case 'ellipse':
-      return `<div class="${cls}" ${attrs} style="${pos};${paint(el.fill, el.stroke)};border-radius:50%${anim}"></div>`
+      return `<div class="${cls}" ${attrs} style="${pos};${paint(el.fill, el.stroke, el.opacity)};border-radius:50%${anim}"></div>`
     case 'chart':
       return `<div class="${cls}" ${attrs} style="${pos}${anim}">${chartSVG(el)}</div>`
     case 'line':

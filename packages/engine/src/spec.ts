@@ -23,14 +23,17 @@ export type TextStyle = {
   upper?: boolean
   /** Shrink down to `min` px to fit the box; `balance` evens out headline lines. */
   fit?: { min: number; balance?: boolean }
+  /** Keep line breaks and spaces exactly (code): never re-wrap, only shrink. */
+  pre?: boolean
 }
 
 type Base = { id: string; role: string; box: Box; anim?: Anim }
 
 export type TextEl = Base & { kind: 'text'; text: string; style: TextStyle; lines?: string[] }
 export type Stroke = { color: string; width: number }
-export type RectEl = Base & { kind: 'rect'; fill?: string; stroke?: Stroke; radius?: number }
-export type EllipseEl = Base & { kind: 'ellipse'; fill?: string; stroke?: Stroke }
+/** `opacity` (0–1) applies to the fill, e.g. overlapping circles in a Venn diagram. */
+export type RectEl = Base & { kind: 'rect'; fill?: string; stroke?: Stroke; radius?: number; opacity?: number }
+export type EllipseEl = Base & { kind: 'ellipse'; fill?: string; stroke?: Stroke; opacity?: number }
 export type LineEl = Base & { kind: 'line'; color: string; width: number }
 
 /** Single-series chart; rendered as SVG on the web and as a native, editable chart in PPTX. */

@@ -31,8 +31,11 @@ export const strong = (id: string, role: string, box: Box, text: string, s: Styl
 export const label = (id: string, role: string, box: Box, text: string, s: Style, extra: Partial<TextStyle> = {}, anim?: Anim) =>
   body(id, role, box, text, s, 28, { weight: 600, color: s.color.accentText, tracking: 3, upper: true, lineHeight: 1.2, fit: { min: 24 }, ...extra }, anim)
 
-export const rect = (id: string, role: string, box: Box, look: Pick<RectEl, 'fill' | 'stroke' | 'radius'>, anim?: Anim): RectEl => ({ id, role, box, kind: 'rect', ...look, anim })
-export const ellipse = (id: string, role: string, box: Box, look: Pick<EllipseEl, 'fill' | 'stroke'>, anim?: Anim): EllipseEl => ({ id, role, box, kind: 'ellipse', ...look, anim })
+export const rect = (id: string, role: string, box: Box, look: Pick<RectEl, 'fill' | 'stroke' | 'radius' | 'opacity'>, anim?: Anim): RectEl => ({ id, role, box, kind: 'rect', ...look, anim })
+export const ellipse = (id: string, role: string, box: Box, look: Pick<EllipseEl, 'fill' | 'stroke' | 'opacity'>, anim?: Anim): EllipseEl => ({ id, role, box, kind: 'ellipse', ...look, anim })
+
+/** Monospace face for code, shared by every style. */
+export const MONO = 'JetBrains Mono'
 export const hline = (id: string, role: string, x: number, y: number, w: number, color: string, width: number, anim?: Anim): LineEl => ({ id, role, kind: 'line', box: { x, y, w, h: 0 }, color, width, anim })
 
 export function chart(id: string, box: Box, s: Style, data: Omit<ChartEl['chart'], 'color' | 'track' | 'ink' | 'font' | 'size'> & { size?: number }, anim?: Anim): ChartEl {

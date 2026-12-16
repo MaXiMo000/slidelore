@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { openSync, type Font } from 'fontkit'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -10,7 +11,11 @@ export const FONTS_DIR = fileURLToPath(new URL('../fonts', import.meta.url))
 export function nodeMeasure(dir = FONTS_DIR): Measure {
   const cache = new Map<string, Font>()
   const load = (family: string, weight: number, italic: boolean) => {
-    const file = `${fontSlug(family)}-${weightFor(family, weight)}${italic ? '-italic' : ''}.woff2`
+    const slug = fontSlug(family)
+    const w = weightFor(family, weight)
+    // Fall back to the upright face, then to 400, if a style is not bundled.
+    const file = [`${slug}-${w}${italic ? '-italic' : ''}.woff2`, `${slug}-${w}.woff2`, `${slug}-400.woff2`].find((f) => existsSync(join(dir, f)))
+    if (!file) throw new Error(`No font file for ${family} ${weight}`)
     let font = cache.get(file)
     if (!font) {
       font = openSync(join(dir, file)) as Font

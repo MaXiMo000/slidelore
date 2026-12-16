@@ -99,6 +99,30 @@ export const styles: Style[] = [
     font: { display: 'Manrope', displayWeight: 800, displayLineHeight: 1.0, displayTracking: -4, text: 'Manrope' },
     margin: 136, radius: 20, motion: { effect: 'rise', duration: 800, stagger: 120 },
   }),
+  style({
+    id: 'slate', name: 'Slate', dark: false, mood: ['corporate', 'clear', 'trustworthy'],
+    color: { bg: '#F5F7FA', surface: '#E8EDF3', ink: '#0F1B2D', muted: '#4F5B6B', accent: '#0B6E99', line: '#CDD5DF' },
+    font: { display: 'IBM Plex Sans', displayWeight: 700, displayLineHeight: 1.05, displayTracking: -2, text: 'IBM Plex Sans' },
+    margin: 120, radius: 8, motion: { effect: 'fade', duration: 600, stagger: 100 },
+  }),
+  style({
+    id: 'chalkboard', name: 'Chalkboard', dark: true, mood: ['classroom', 'friendly', 'handwritten'],
+    color: { bg: '#22282B', surface: '#2D3438', ink: '#F2F0E6', muted: '#B9C0BF', accent: '#FFD54A', line: '#3E474C' },
+    font: { display: 'Caveat', displayWeight: 700, displayLineHeight: 1.0, displayTracking: 0, text: 'Karla' },
+    margin: 120, radius: 0, motion: { effect: 'fade', duration: 700, stagger: 140 },
+  }),
+  style({
+    id: 'deep-ocean', name: 'Deep Ocean', dark: true, mood: ['calm', 'modern', 'premium'],
+    color: { bg: '#04293A', surface: '#0A3A4F', ink: '#ECF4F3', muted: '#9FC2C7', accent: '#64CCC5', line: '#18516A' },
+    font: { display: 'Sora', displayWeight: 700, displayLineHeight: 1.04, displayTracking: -3, text: 'DM Sans' },
+    margin: 128, radius: 18, motion: { effect: 'rise', duration: 750, stagger: 120 },
+  }),
+  style({
+    id: 'neon-arcade', name: 'Neon Arcade', dark: true, mood: ['playful', 'creator', 'loud'],
+    color: { bg: '#120A2A', surface: '#1E1442', ink: '#F7F5FF', muted: '#B7AEDB', accent: '#FF3D81', line: '#33275F' },
+    font: { display: 'Unbounded', displayWeight: 700, displayLineHeight: 1.05, displayTracking: -2, text: 'Space Grotesk' },
+    margin: 112, radius: 22, motion: { effect: 'wipe', duration: 450, stagger: 80 },
+  }),
 ]
 
 export const styleById = (id: string): Style | undefined => styles.find((s) => s.id === id)

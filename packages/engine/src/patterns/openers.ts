@@ -1,5 +1,5 @@
 import { H, W, type Element, type Pattern } from '../spec.ts'
-import { body, display, hline, label, step, strong } from './kit.ts'
+import { body, display, header, hline, label, step, strong } from './kit.ts'
 
 export const title: Pattern<{ kicker: string; title: string; subtitle: string }> = {
   id: 'title',
@@ -80,5 +80,42 @@ export const sectionBreak: Pattern<{ number: string; title: string; subtitle: st
       display('title', 'title', { x: m, y: 730, w: 1300, h: 160 }, c.title, s, 110, {}, step(s, 0, 2)),
       body('subtitle', 'subtitle', { x: m, y: 905, w: 1300, h: 60 }, c.subtitle, s, 36, {}, step(s, 0, 3)),
     ]
+  },
+}
+
+export const schedule: Pattern<{ kicker: string; title: string; sessions: { time: string; title: string; who: string }[] }> = {
+  id: 'schedule',
+  name: 'Schedule',
+  intent: 'opener',
+  summary: 'The day at a glance: times, sessions and who leads each one.',
+  whenToUse: 'Workshops, conferences, offsites and lessons with several parts. Three to seven sessions.',
+  fields: { kicker: 'Label (1–3 words)', title: 'The day or event (≤ 8 words)', sessions: '3–7 items: time (≤ 8 chars), title (≤ 6 words), who (≤ 3 words, may be empty)' },
+  tags: ['schedule', 'timetable', 'program', 'itinerary', 'agenda with times', 'workshop', 'conference', 'run of show', 'day plan'],
+  samples: [
+    { kicker: 'Offsite', title: 'Planning day in Lisbon', sessions: [{ time: '09:00', title: 'Where we stand', who: 'Ana Souza' }, { time: '10:30', title: 'Customer stories', who: 'Support team' }, { time: '12:00', title: 'Lunch by the river', who: '' }, { time: '13:30', title: 'Next year’s three bets', who: 'Leo Park' }, { time: '15:30', title: 'Team retros', who: 'Everyone' }, { time: '17:00', title: 'Wrap-up and dinner', who: '' }] },
+    { kicker: 'Science week', title: 'Thursday at a glance', sessions: [{ time: '09:00', title: 'Volcano experiment', who: 'Lab 2' }, { time: '10:15', title: 'Guest talk: life on Mars', who: 'Dr. Adeyemi' }, { time: '11:30', title: 'Build a water filter', who: 'In teams' }, { time: '13:30', title: 'Poster gallery', who: 'Main hall' }] },
+    { kicker: 'Workshop', title: 'Onboarding the new hires', sessions: [{ time: '09:30', title: 'Welcome and tour', who: 'People team' }, { time: '10:30', title: 'How we ship', who: 'Engineering' }, { time: '12:00', title: 'Lunch with your buddy', who: '' }, { time: '13:00', title: 'Customer calls', who: 'Support' }, { time: '15:00', title: 'Set up your laptop', who: 'IT' }] },
+  ],
+  layout: (c, s) => {
+    const m = s.margin
+    const h = header(s, c.kicker, c.title, 88, 1)
+    const rows = c.sessions.slice(0, 7)
+    const top = h.y + 50
+    const rowH = Math.min(116, (H - m - top) / Math.max(rows.length, 1))
+    const tw = 230
+    const ww = 420
+    const els: Element[] = [...h.els]
+    rows.forEach((r, i) => {
+      const n = i + 1
+      const y = top + i * rowH
+      const mid = y + rowH / 2
+      els.push(
+        hline(`rule-${n}`, 'rule', m, y, W - 2 * m, s.color.line, 2, step(s, 1, i * 4)),
+        display(`time-${n}`, 'time', { x: m, y: mid - 30, w: tw, h: 60 }, r.time, s, 46, { color: s.color.accentText, upper: false, lineHeight: 1.2, fit: { min: 32 } }, step(s, 1, i * 4 + 1)),
+        strong(`session-${n}`, 'session', { x: m + tw + 30, y: mid - 26, w: W - 2 * m - tw - 30 - ww, h: 52 }, r.title, s, 38, {}, step(s, 1, i * 4 + 2)),
+        body(`who-${n}`, 'who', { x: W - m - ww, y: mid - 22, w: ww, h: 46 }, r.who, s, 32, { align: 'right' }, step(s, 1, i * 4 + 3)),
+      )
+    })
+    return els
   },
 }

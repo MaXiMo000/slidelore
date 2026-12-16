@@ -1,4 +1,4 @@
-import { contrast } from './color.ts'
+import { contrast, mix } from './color.ts'
 import { H, W, type Box, type Element, type Spec, type TextEl } from './spec.ts'
 
 export type Issue = { rule: 'overflow' | 'out-of-bounds' | 'text-overlap' | 'contrast' | 'tiny-text' | 'small-text'; ids: string[]; message: string }
@@ -21,13 +21,16 @@ function backdrop(spec: Spec, el: TextEl): string {
   let bg = spec.bg
   for (const o of spec.elements) {
     if (o === el) break
-    if ((o.kind === 'rect' || o.kind === 'ellipse') && o.fill && inside(textExtent(el), o.box)) bg = o.fill
+    // A see-through fill blends with whatever is behind it.
+    if ((o.kind === 'rect' || o.kind === 'ellipse') && o.fill && inside(textExtent(el), o.box)) bg = o.opacity !== undefined && o.opacity < 1 ? mix(bg, o.fill, o.opacity) : o.fill
   }
   return bg
 }
 
 // Decorative glyphs (a giant quote mark or question mark) may sit behind text on purpose.
 const DECOR = new Set(['mark'])
+// Code is read differently from prose; it may be set smaller than 16 pt.
+const CODE = new Set(['code'])
 
 /** Checks a fitted spec for layout and legibility problems. */
 export function lintSpec(spec: Spec, overflow: string[] = []): Issue[] {
@@ -52,7 +55,7 @@ export function lintSpec(spec: Spec, overflow: string[] = []): Issue[] {
   }
   // Same bar as the deck doctor: sentences must be 16 pt (32 px) or larger; short labels may be smaller.
   const count = (t: TextEl) => t.text.split(/\s+/).filter(Boolean).length
-  const small = texts.filter((t) => t.style.size < 32 && !t.style.upper && !DECOR.has(t.role) && count(t) >= 4)
+  const small = texts.filter((t) => t.style.size < 32 && !t.style.upper && !DECOR.has(t.role) && !CODE.has(t.role) && count(t) >= 4)
   const smallWords = small.reduce((n, t) => n + count(t), 0)
   if (smallWords > 8) issues.push({ rule: 'small-text', ids: small.map((t) => t.id), message: `${smallWords} words are below 16 pt (${small.map((t) => t.id).join(', ')})` })
   return issues

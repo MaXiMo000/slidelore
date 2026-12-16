@@ -8,7 +8,7 @@
 
 ## What you get
 
-- **27 layouts in 12 looks**: openers, big numbers, charts, comparisons, timelines, teams, pricing, market size, questions, closers. Every layout works in every look, and every text colour passes WCAG AA contrast.
+- **41 layouts in 16 looks**: openers, big numbers, charts, comparisons, timelines, teams, pricing, market size, questions, closers. Every layout works in every look, and every text colour passes WCAG AA contrast.
 - **Your words, fitted**: text is measured with the real fonts, shrunk to fit and balanced, so nothing overflows.
 - **Editable exports**: `.pptx` with real text, shapes, native charts, speaker notes and build animations; a single-file HTML presentation; Google Slides through `.pptx`.
 - **Deck builder**: write a Markdown outline and Slidelore picks a layout for each slide from what you wrote.
@@ -48,7 +48,7 @@ npx slidelore compose outline.md --style keynote-black --html deck.html
 npx slidelore check deck.pptx
 ```
 
-An outline is plain Markdown: `# Title`, then one `## Heading` per slide. Bullets that start with numbers become stats, dates become a timeline, `1.` steps become a process, two `### groups` become a side-by-side choice, a heading ending in `?` becomes a question slide.
+An outline is plain Markdown: `# Title`, then one `## Heading` per slide. Bullets that start with numbers become stats or a KPI grid, `label: number` lines become a ranking (or a trend when the labels are dates), dates become a timeline, times become a schedule, `1.` steps become a process, “Question? Answer” bullets become an FAQ, two `### groups` become a side-by-side choice (or pros and cons), a fenced code block becomes a code slide, and a heading ending in `?` becomes a question slide.
 
 ## How it works
 
@@ -58,7 +58,7 @@ Every slide is a small JSON spec of positioned elements on a 1920 × 1080 canvas
 - PowerPoint through PptxGenJS, plus PresentationML timing so builds play on click;
 - an SVG or native, editable chart.
 
-Text is fitted with the same line-breaking algorithm everywhere, measuring with canvas in the browser and with the font files in Node, so line breaks match. A lint pass checks every layout × look × sample (972 slides) for overflow, overlaps, contrast and readable sizes on every test run.
+Text is fitted with the same line-breaking algorithm everywhere, measuring with canvas in the browser and with the font files in Node, so line breaks match. A lint pass checks every layout × look × sample (1,968 slides) for overflow, overlaps, contrast and readable sizes on every test run.
 
 ## Project layout
 

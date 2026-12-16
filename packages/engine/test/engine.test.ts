@@ -97,6 +97,19 @@ ana@pantry.example`)
   })
 })
 
+describe('outline: data, lists and code', () => {
+  it('recognises code, FAQs, schedules, pros and cons, rankings, trends, KPIs and funnels', () => {
+    const o = parseOutline(['# T', '## Setup', '```ts', 'const a = 1', '  if (a) go()', '```', '## FAQ', '- Why now? Because costs fell.', '- Who pays? Families do.',
+      '## Day plan', '- 09:00 Welcome — Ana', '- 10:30 Workshop', '- 12:00 Lunch', '## Should we?', '### Pros', '- Fast', '### Cons', '- Costly',
+      '## Top requests', '- Offline mode: 41%', '- Budgets: 27%', '- Import: 18%', '## Users per year', '- 2022: 1.2k', '- 2023: 2.4k', '- 2024: 4.1k',
+      '## Our KPIs', '- 412 teams: up 61', '- 131% retention: up 9', '- 2% churn', '- 4.8 rating', '## Signup funnel', '- 48,000 visited', '- 6,200 trialled', '- 1,150 paid'].join('\n'))
+    assert.deepEqual(o.slides.map((s) => s.pattern), ['title', 'code-snippet', 'faq', 'schedule', 'pros-cons', 'ranking', 'line-trend', 'kpi-grid', 'funnel'])
+    assert.equal((o.slides[1].content as any).code, 'const a = 1\n  if (a) go()')
+    assert.equal((o.slides[1].content as any).language, 'ts')
+    assert.deepEqual((o.slides[5].content as any).items[0], { label: 'Offline mode', value: 41 })
+  })
+})
+
 describe('renderers', () => {
   it('escapes text in HTML', () => {
     const [spec] = compose([{ pattern: 'key-idea', content: { kicker: '<b>', idea: '<script>alert(1)</script>', note: '"x"' } }], 'gallery')

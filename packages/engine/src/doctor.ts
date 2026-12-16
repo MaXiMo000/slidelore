@@ -1,4 +1,4 @@
-import { contrast } from './color.ts'
+import { contrast, mix } from './color.ts'
 import type { Deck, DeckElement, DeckSlide } from './pptx-read.ts'
 import type { Box } from './spec.ts'
 
@@ -17,6 +17,8 @@ const contains = (o: DeckElement, x: number, y: number) => {
   return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h
 }
 const reading = (e: DeckElement) => e.runs.some((r) => /[\p{L}\p{N}]/u.test(r.text)) // false for decorative glyphs
+// Code is read differently from prose, so it is left out of word counts and the small-text rule.
+const isCode = (r: { font: string }) => /mono|code|consolas|courier|menlo/i.test(r.font)
 
 /** Colour behind an element: its own fill, else the last filled shape under its centre, else the slide. */
 function backdrop(slide: DeckSlide, el: DeckElement): string {
@@ -26,7 +28,7 @@ function backdrop(slide: DeckSlide, el: DeckElement): string {
   let bg = slide.bg
   for (const o of slide.elements) {
     if (o === el) break
-    if (o.fill && o.kind === 'shape' && contains(o, cx, cy)) bg = o.fill
+    if (o.fill && o.kind === 'shape' && contains(o, cx, cy)) bg = o.fillOpacity !== undefined && o.fillOpacity < 1 ? mix(bg, o.fill, o.fillOpacity) : o.fill
   }
   return bg
 }
@@ -36,7 +38,7 @@ function slideFindings(slide: DeckSlide, deck: Deck): Finding[] {
   const n = slide.index
   const add = (rule: string, severity: Severity, message: string, fix: string, patterns?: string[]) => out.push({ slide: n, rule, severity, message, fix, patterns })
   const texts = slide.elements.filter((e) => e.runs.length)
-  const allText = texts.flatMap((e) => e.runs.map((r) => r.text)).join(' ')
+  const allText = texts.flatMap((e) => e.runs.filter((r) => !isCode(r)).map((r) => r.text)).join(' ')
   const count = words(allText)
 
   if (!slide.elements.some((e) => e.runs.length || e.kind === 'picture' || e.kind === 'chart' || e.kind === 'table')) add('empty', 'warning', 'Slide is empty', 'Remove it or add the point this pause is for (a section break works well).', ['section-break'])
@@ -45,7 +47,7 @@ function slideFindings(slide: DeckSlide, deck: Deck): Finding[] {
   const runs = texts.flatMap((e) => e.runs)
   const smallest = Math.min(...runs.map((r) => r.size), Infinity)
   const smallWords = texts.reduce((n, e) => {
-    const text = e.runs.filter((r) => r.size < 16).map((r) => r.text).join(' ')
+    const text = e.runs.filter((r) => r.size < 16 && !isCode(r)).map((r) => r.text).join(' ')
     return words(text) >= 4 ? n + words(text) : n
   }, 0)
   if (smallest < 10) add('tiny-text', 'error', `Text as small as ${smallest} pt cannot be read from the back of a room`, 'Use 18 pt or larger, and move details to speaker notes or a handout.')

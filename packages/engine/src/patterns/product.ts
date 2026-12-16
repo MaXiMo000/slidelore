@@ -1,5 +1,5 @@
 import { W, type Element, type Pattern } from '../spec.ts'
-import { body, columns, display, ellipse, header, hline, label, rect, step, strong } from './kit.ts'
+import { body, columns, display, ellipse, header, hline, label, MONO, rect, step, strong } from './kit.ts'
 
 export const featureHero: Pattern<{ kicker: string; title: string; points: string[] }> = {
   id: 'feature-hero',
@@ -125,5 +125,36 @@ export const pricing: Pattern<{ kicker: string; title: string; tiers: { name: st
       })
     })
     return els
+  },
+}
+
+export const codeSnippet: Pattern<{ kicker: string; title: string; note: string; language: string; code: string }> = {
+  id: 'code-snippet',
+  name: 'Code',
+  intent: 'product',
+  summary: 'A short piece of code on a calm panel, with the point it proves beside it.',
+  whenToUse: 'Developer talks, API launches, teaching programming. Keep it under about 14 lines; show the idea, not the whole file.',
+  fields: { kicker: 'Label (1–3 words)', title: 'What the code shows (≤ 8 words)', note: 'Why it matters (≤ 20 words)', language: 'Language name, e.g. "TypeScript"', code: 'The code, up to about 14 lines; spacing is kept exactly' },
+  tags: ['code', 'snippet', 'developer', 'api', 'programming', 'example', 'terminal', 'engineering', 'tech talk'],
+  samples: [
+    { kicker: 'Developer API', title: 'A week of meals in three lines', note: 'One call plans the week and fills the basket at the cheapest store nearby.', language: 'TypeScript', code: 'import { Pantry } from "@pantry/sdk"\n\nconst pantry = new Pantry({ key: process.env.PANTRY_KEY })\n\nconst plan = await pantry.plan({\n  people: 4,\n  days: 7,\n  avoid: ["peanuts"],\n})\n\nawait pantry.checkout(plan.basket)' },
+    { kicker: 'Lesson 3', title: 'Repeating work with a loop', note: 'The loop runs once for each number, so five lines of code print fifty times table rows.', language: 'Python', code: 'for table in range(1, 6):\n    for n in range(1, 11):\n        print(f"{table} × {n} = {table * n}")\n    print()' },
+    { kicker: 'Data', title: 'The query behind the churn number', note: 'Customers who paid last month but not this month, as a share of last month.', language: 'SQL', code: 'select\n  count(*) filter (where not paid_now)\n    / count(*)::float as churn\nfrom (\n  select id,\n    bool_or(month = current_month) as paid_now\n  from payments\n  where month >= current_month - 1\n  group by id\n) t;' },
+  ],
+  layout: (c, s) => {
+    const m = s.margin
+    const lw = 560
+    const px = m + lw + 80
+    const pw = W - m - px
+    const ph = 1080 - 2 * m
+    const r = Math.max(s.radius, 12)
+    return [
+      label('kicker', 'kicker', { x: m, y: m + 40, w: lw, h: 40 }, c.kicker, s, {}, step(s, 0, 0)),
+      display('title', 'title', { x: m, y: m + 104, w: lw, h: 340 }, c.title, s, 80, {}, step(s, 0, 1)),
+      body('note', 'note', { x: m, y: m + 480, w: lw, h: 260 }, c.note, s, 34, {}, step(s, 0, 2)),
+      rect('panel', 'panel', { x: px, y: m, w: pw, h: ph }, { fill: s.color.surface, radius: r }, step(s, 1, 0)),
+      label('language', 'language', { x: px + 48, y: m + 36, w: pw - 96, h: 36 }, c.language, s, { color: s.color.muted, align: 'right' }, step(s, 1, 1)),
+      { id: 'code', role: 'code', kind: 'text', box: { x: px + 48, y: m + 96, w: pw - 96, h: ph - 140 }, text: c.code, anim: step(s, 1, 2), style: { font: MONO, size: 32, weight: 400, color: s.color.ink, lineHeight: 1.5, pre: true, fit: { min: 20 } } },
+    ]
   },
 }

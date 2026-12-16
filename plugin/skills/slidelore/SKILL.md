@@ -20,13 +20,13 @@ Slidelore turns what each slide must say into a proven, designed layout and writ
 
 ## Layout guide
 
-- Openers: `title`, `agenda`, `section-break`
-- Numbers: `big-number` (one hero metric, use once or twice per deck), `stat-trio`, `before-after`, `growth-chart`, `donut-share`
-- Structure: `three-pillars`, `two-options`, `grid-2x2`, `process-steps`, `timeline`, `roadmap`
-- People: `quote`, `team`
-- Product: `feature-hero`, `comparison-table`, `pricing`
+- Openers: `title`, `agenda`, `section-break`, `schedule`
+- Numbers: `big-number` (one hero metric, use once or twice per deck), `stat-trio`, `kpi-grid`, `before-after`, `growth-chart`, `line-trend`, `ranking`, `funnel`, `donut-share`
+- Structure: `three-pillars`, `two-options`, `pros-cons`, `grid-2x2`, `process-steps`, `cycle`, `timeline`, `roadmap`, `matrix`, `pyramid`, `venn`
+- People: `quote`, `testimonial-trio`, `team`
+- Product: `feature-hero`, `comparison-table`, `pricing`, `code-snippet`
 - Story: `problem`, `market-size`, `the-ask`
-- Teaching: `key-idea`, `question`, `recap`
+- Teaching: `key-idea`, `definition`, `question`, `faq`, `recap`
 - Closers: `call-to-action`, `thank-you`
 
-A pitch usually runs: title → problem → feature-hero or key-idea → process-steps → growth-chart or stat-trio → market-size → comparison-table → team → the-ask → thank-you.
+A pitch usually runs: title → problem → feature-hero or key-idea → process-steps → growth-chart or kpi-grid → market-size → comparison-table → testimonial-trio or team → the-ask → thank-you. A lesson: title → question → definition → process-steps or cycle → key-idea → faq → recap.

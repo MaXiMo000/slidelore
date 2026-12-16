@@ -1,5 +1,5 @@
 // QA: renders every pattern × style × sample, lints them, and writes one contact sheet per style.
-// Usage: node scripts/sheets.ts <outDir> [sampleIndex]
+// Usage: node scripts/sheets.ts <outDir> [sampleIndex] [pattern,ids,to,show]
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { build, fitSpec, fontFaceCss, lintSpec, patterns, renderHTML, SLIDE_CSS, styles } from '../packages/engine/src/index.ts'
@@ -7,6 +7,7 @@ import { FONTS_DIR, nodeMeasure } from '../packages/engine/src/measure-node.ts'
 
 const out = process.argv[2]
 const only = process.argv[3] === undefined ? 0 : Number(process.argv[3])
+const show = process.argv[4]?.split(',')
 if (!out) throw new Error('usage: node scripts/sheets.ts <outDir> [sampleIndex]')
 mkdirSync(out, { recursive: true })
 const measure = nodeMeasure()
@@ -21,7 +22,7 @@ for (const s of styles) {
       const { spec, overflow } = fitSpec(build(p, s, sample), measure)
       total++
       for (const issue of lintSpec(spec, overflow)) problems.push(`${s.id} / ${p.id} #${i}: ${issue.message}`)
-      if (i === only) cards.push(`<figure><figcaption>${p.id}</figcaption><div class="f">${renderHTML(spec)}</div></figure>`)
+      if (i === only && (!show || show.includes(p.id))) cards.push(`<figure><figcaption>${p.id}</figcaption><div class="f">${renderHTML(spec)}</div></figure>`)
     })
   }
   writeFileSync(join(out, `${s.id}.html`), `<!doctype html><meta charset="utf-8"><style>${fonts}${SLIDE_CSS}
