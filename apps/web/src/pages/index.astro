@@ -2,60 +2,76 @@
 import Base from '../layouts/Base.astro'
 import Mount from '../components/Mount.astro'
 import Swatches from '../components/Swatches.astro'
-import { patternById, patterns, slideHTML, styles } from '../lib/library.ts'
+import { INTENT_NAMES, patternById, patterns, slideHTML, styles } from '../lib/library.ts'
 
-const TRAY = ['title', 'big-number', 'stat-trio', 'growth-chart', 'three-pillars', 'two-options', 'quote', 'timeline', 'key-idea', 'question']
 const STYLE = 'night-editorial'
-// One slide from each family, each in a different style, to show the range on the light table.
-const TABLE: [string, string][] = [
-  ['big-number', 'swiss-paper'], ['quote', 'gallery'], ['growth-chart', 'keynote-black'], ['process-steps', 'riso'],
-  ['market-size', 'midnight-gold'], ['comparison-table', 'blueprint'], ['question', 'clay'], ['team', 'forest'],
-  ['pricing', 'brutal'], ['timeline', 'newsprint'], ['donut-share', 'terminal'], ['problem', 'night-editorial'],
+// The film on the reel: one layout from most families, projected in turn.
+const REEL = ['title', 'big-number', 'stat-trio', 'growth-chart', 'quote', 'two-options', 'swot', 'quiz', 'status-report', 'dot-share', 'hub-spoke', 'timeline', 'kpi-grid', 'thank-you']
+// Loose slides on the light box: different jobs in different looks, each lying at a slight angle.
+const LOOSE: [string, string, number][] = [
+  ['big-number', 'swiss-paper', -2.2], ['quiz', 'playground', 1.4], ['growth-chart', 'keynote-black', -0.8], ['swot', 'boardroom', 2],
+  ['quote', 'velvet', -1.6], ['status-report', 'clinic', 0.9], ['hub-spoke', 'ultraviolet', -1.1], ['process-steps', 'riso', 1.8],
+  ['dot-share', 'magazine', -0.6], ['kanban', 'notebook', 1.2], ['waterfall', 'poster', -1.9], ['team', 'forest', 0.7],
 ]
+const FAMILIES = Object.entries(INTENT_NAMES).map(([id, name]) => ({ id, name, count: patterns.filter((p) => p.intent === id).length }))
+const CHAT = ['title', 'problem', 'solution', 'growth-chart', 'team', 'the-ask']
 const ld = {
   '@context': 'https://schema.org', '@type': 'WebSite', name: 'Slidelore', url: Astro.site?.href,
   description: 'A free library of animated, editable slide layouts for people and AI assistants.',
   potentialAction: { '@type': 'SearchAction', target: `${Astro.site?.href}library?q={query}`, 'query-input': 'required name=query' },
 }
 ---
-<Base title="Slidelore: every great slide, ready for your words" description="A free library of animated slide layouts. Type what you need to say, pick a look, and download an editable PowerPoint, Keynote or Google Slides file. AI assistants can use it too." jsonLd={ld}>
-  <section class="hero wrap" aria-labelledby="hero-title">
-    <div class="hero-copy">
+<Base title="Slidelore: every great slide, ready for your words" description={`A free library of ${patterns.length} animated slide layouts in ${styles.length} looks. Type what you need to say, pick a look, and download an editable PowerPoint, Keynote or Google Slides file. AI assistants can use it too.`} jsonLd={ld}>
+  <section class="theatre" aria-labelledby="hero-title">
+    <div class="wrap theatre-head">
       <h1 id="hero-title">Every great slide, ready for your words.</h1>
-      <p class="lede">A free library of {patterns.length} slide layouts in {styles.length} looks. Type what you need to say, pick a look, and download a slide you can still edit.</p>
-      <div class="field say">
-        <label for="say">Try it with your own headline</label>
-        <input id="say" type="text" maxlength="90" placeholder="We doubled revenue this year" autocomplete="off" />
-      </div>
-      <Swatches name="look" selected={STYLE} legend="Look" />
-      <div class="hero-actions">
-        <a class="btn primary" href="/library">Find a slide</a>
-        <a class="btn" href="/build">Build a whole deck</a>
+      <div class="theatre-intro">
+        <p class="lede">A free library of {patterns.length} slide layouts in {styles.length} looks. Type what you need to say, pick a look, and download a slide you can still edit.</p>
+        <div class="field say">
+          <label for="say">Try it with your own headline</label>
+          <input id="say" type="text" maxlength="90" placeholder="We doubled revenue this year" autocomplete="off" />
+        </div>
+        <div class="hero-actions">
+          <a class="btn primary" href="/library">Find a slide</a>
+          <a class="btn" href="/build">Build a whole deck</a>
+        </div>
       </div>
     </div>
-    <figure class="projector" aria-label="Slide preview">
-      <div class="screen" data-screen data-projector set:html={slideHTML(TRAY[0], STYLE)} />
-      <figcaption class="projector-caption"><span data-caption>{patternById(TRAY[0])!.name}</span><a data-open href={`/m/${TRAY[0]}/${STYLE}`}>Open this slide</a></figcaption>
+
+    <figure class="cinema" aria-label="Slide preview">
+      <div class="beam" aria-hidden="true"></div>
+      <div class="screen-wrap" data-shutter>
+        <div class="screen" data-screen data-projector set:html={slideHTML(REEL[0], STYLE)} />
+      </div>
+      <figcaption class="console">
+        <Swatches name="look" selected={STYLE} legend="Look" />
+        <p class="now-showing"><span>Now showing: <b data-caption>{patternById(REEL[0])!.name}</b></span><a data-open href={`/m/${REEL[0]}/${STYLE}`}>Open this layout</a></p>
+      </figcaption>
     </figure>
-    <div class="tray" role="group" aria-label="Slides in the projector">
-      {TRAY.map((id, i) => (
-        <button type="button" class="tray-slot" data-slot={id} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Project ${patternById(id)!.name}`}>
-          <span class="screen" data-screen set:html={slideHTML(id, STYLE)} />
-        </button>
-      ))}
+
+    <div class="reel" role="group" aria-label="Layouts on the reel">
+      <div class="reel-track" data-reel>
+        {REEL.map((id, i) => (
+          <button type="button" class="frame" data-slot={id} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Project ${patternById(id)!.name}`}>
+            <span class="screen" data-screen set:html={slideHTML(id, STYLE)} />
+          </button>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section class="table-section" aria-labelledby="table-title">
+  <section class="box-section" aria-labelledby="box-title">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="table-title">A light table of slides that already work</h2>
-        <p class="lede">Each layout is built for one job: a number that should land, a choice to make, a team to introduce. Hover to watch it build.</p>
+        <h2 id="box-title">Slides that already work, laid out on the light box</h2>
+        <p class="lede">Each layout does one job: a number that should land, a choice to make, a quiz for the class, a status update for the team. Hover to watch one build.</p>
       </div>
-      <div class="light-table">
-        {TABLE.map(([p, s]) => <Mount pattern={p} style={s} />)}
+      <div class="lightbox">
+        {LOOSE.map(([p, s, tilt]) => <div class="loose" style={`--tilt:${tilt}deg`}><Mount pattern={p} style={s} /></div>)}
       </div>
-      <p class="more"><a class="btn" href="/library">See all {patterns.length * styles.length} slides</a></p>
+      <ul class="family-links" aria-label="Browse by family">
+        {FAMILIES.map((f) => <li><a href={`/library?intent=${f.id}`}>{f.name}<span>{f.count}</span></a></li>)}
+      </ul>
     </div>
   </section>
 
@@ -63,8 +79,8 @@ const ld = {
     <div class="wrap how-grid">
       <h2 id="how-title">From a blank page to a finished slide</h2>
       <ol class="steps">
-        <li><h3>Say what the slide is for</h3><p class="muted">Search in plain words, like “show growth” or “compare two plans”, or browse by family.</p></li>
-        <li><h3>Type your words</h3><p class="muted">Text resizes and wraps to fit the design, so nothing spills off the edge.</p></li>
+        <li><h3>Say what the slide is for</h3><p class="muted">Search in plain words, like “show growth”, “quiz the class” or “weekly status”, or browse by family.</p></li>
+        <li><h3>Type your words</h3><p class="muted">Text is measured with the real fonts and fitted to the design, so nothing spills off the edge.</p></li>
         <li><h3>Download it, still editable</h3><p class="muted">PowerPoint, Keynote and Google Slides files keep real text, shapes, charts and build animations.</p></li>
       </ol>
     </div>
@@ -74,21 +90,35 @@ const ld = {
     <div class="wrap ai-grid">
       <div class="section-head">
         <h2 id="ai-title">Your AI assistant can use it too</h2>
-        <p class="lede">Ask Claude, ChatGPT, Cursor or Codex for a presentation and add “use slidelore”. They find the right layout for each slide and hand you a designed, editable deck.</p>
+        <p class="lede">Connect the free MCP server to Claude, ChatGPT, Cursor, VS Code or Codex. Ask for a presentation and add “use slidelore”: your assistant picks a layout for every slide and hands you a designed deck you can still edit.</p>
         <p><a class="btn" href="/ai">Set up in one minute</a></p>
       </div>
-      <pre aria-label="Add Slidelore to Claude Code"><code>claude mcp add slidelore -- npx -y slidelore mcp
-
-<span class="muted"># then, in any chat:</span>
-Make a 6-slide pitch for our grocery app. use slidelore</code></pre>
+      <div class="chat" role="img" aria-label="An example chat: someone asks for a six-slide pitch, the assistant uses Slidelore and returns a designed deck.">
+        <p class="msg user">Make a 6-slide pitch for our grocery app. use slidelore</p>
+        <p class="msg tool"><span>list_styles</span><span>search_slides</span><span>compose_deck</span></p>
+        <div class="msg bot">
+          <p>Here is your pitch in the Night Editorial look: title, problem, solution, traction, team and the ask. Download it or present it from the link.</p>
+          <div class="mini-strip">{CHAT.map((id) => <span class="screen" data-screen set:html={slideHTML(id, STYLE)} />)}</div>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="doctor-teaser" aria-labelledby="doc-title">
     <div class="wrap doc-grid">
-      <h2 id="doc-title">Already have a deck? Check it.</h2>
-      <p class="lede">Drop in a .pptx and get a score with fixes for tiny text, walls of words, weak contrast and slides that fight each other. The file never leaves your device.</p>
-      <p><a class="btn primary" href="/check">Check a deck</a></p>
+      <div class="section-head">
+        <h2 id="doc-title">Already have a deck? Check it.</h2>
+        <p class="lede">Drop in a .pptx and get a score with fixes for tiny text, walls of words, weak contrast and slides that fight each other. The file never leaves your device.</p>
+        <p><a class="btn primary" href="/check">Check a deck</a></p>
+      </div>
+      <div class="scorecard" aria-hidden="true">
+        <p class="grade"><b>C</b><span>62 out of 100</span></p>
+        <ul>
+          <li><b>Slide 3</b> 40 words are set below 16 pt</li>
+          <li><b>Slide 5</b> Grey text on grey has 1.6:1 contrast</li>
+          <li><b>Slide 7</b> Two text boxes overlap</li>
+        </ul>
+      </div>
     </div>
   </section>
 </Base>
@@ -97,7 +127,9 @@ Make a 6-slide pitch for our grocery app. use slidelore</code></pre>
   import { headlineOf, patternById } from '@slidelore/engine/core'
   import { playOnHover, ready, reducedMotion, scale, show, specFor } from '../client/stage.ts'
 
-  const TRAY = [...document.querySelectorAll<HTMLButtonElement>('[data-slot]')]
+  const FRAMES = [...document.querySelectorAll<HTMLButtonElement>('[data-slot]')]
+  const reel = document.querySelector<HTMLElement>('[data-reel]')!
+  const shutter = document.querySelector<HTMLElement>('[data-shutter]')!
   const projector = document.querySelector<HTMLElement>('[data-projector]')!
   const caption = document.querySelector<HTMLElement>('[data-caption]')!
   const open = document.querySelector<HTMLAnchorElement>('[data-open]')!
@@ -114,14 +146,22 @@ Make a 6-slide pitch for our grocery app. use slidelore</code></pre>
   }
 
   function project(play: boolean) {
-    const id = TRAY[index].dataset.slot!
+    const frame = FRAMES[index]
+    const id = frame.dataset.slot!
     show(projector, specFor(id, style, content(id)), play)
+    if (play) {
+      // A shutter flash between slides, like a carousel projector changing slides.
+      shutter.removeAttribute('data-flash')
+      void shutter.offsetWidth
+      shutter.setAttribute('data-flash', '')
+    }
     caption.textContent = patternById(id)!.name
     open.href = `/m/${id}/${style}`
-    TRAY.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)))
+    FRAMES.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)))
+    reel.scrollTo({ left: frame.offsetLeft - reel.clientWidth / 2 + frame.offsetWidth / 2, behavior: reducedMotion() ? 'auto' : 'smooth' })
   }
-  function fillTray() {
-    for (const b of TRAY) show(b.querySelector('[data-screen]')!, specFor(b.dataset.slot!, style, content(b.dataset.slot!)))
+  function fillReel() {
+    for (const b of FRAMES) show(b.querySelector('[data-screen]')!, specFor(b.dataset.slot!, style, content(b.dataset.slot!)))
   }
 
   scale()
@@ -129,67 +169,120 @@ Make a 6-slide pitch for our grocery app. use slidelore</code></pre>
   let fontsReady = false
   ready([style]).then(() => { fontsReady = true; project(!reducedMotion()) })
 
-  let frame = 0
+  let pending = 0
   input.addEventListener('input', async () => {
     typedAt = Date.now()
     await ready([style])
-    cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(() => { project(false); fillTray() })
+    cancelAnimationFrame(pending)
+    pending = requestAnimationFrame(() => { project(false); fillReel() })
   })
   document.querySelectorAll<HTMLInputElement>('input[name="look"]').forEach((r) => r.addEventListener('change', async () => {
     style = r.value
     await ready([style])
-    fillTray()
+    fillReel()
     project(!reducedMotion())
   }))
-  TRAY.forEach((b, i) => b.addEventListener('click', async () => { index = i; typedAt = Date.now(); await ready([style]); project(!reducedMotion()) }))
+  FRAMES.forEach((b, i) => b.addEventListener('click', async () => { index = i; typedAt = Date.now(); await ready([style]); project(!reducedMotion()) }))
 
-  // The projector advances on its own, like a carousel, unless someone is typing or it is off screen.
+  // The projector advances on its own unless someone is typing, it is off screen, or motion is reduced.
   let visible = true
   new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(projector)
   if (!reducedMotion()) setInterval(() => {
     if (!fontsReady || !visible || document.hidden || Date.now() - typedAt < 9000) return
-    index = (index + 1) % TRAY.length
+    index = (index + 1) % FRAMES.length
     project(true)
   }, 5200)
 </script>
 
 <style>
-  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: 'copy projector' 'copy tray'; gap: 1.5rem clamp(2rem, 5vw, 4.5rem); padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3rem, 6vw, 4.5rem); align-items: start; }
-  .hero-copy { grid-area: copy; display: grid; gap: 1.5rem; align-content: start; padding-top: .5rem; }
+  .theatre { position: relative; padding-block: clamp(2rem, 5vw, 3.6rem) 0; overflow: hidden; isolation: isolate; }
+  .theatre-head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 1.4rem 3.5rem; align-items: end; margin-bottom: clamp(1.8rem, 3.5vw, 2.6rem); }
+  .theatre-head h1 { max-width: 13ch; }
+  .theatre-intro { display: grid; gap: 1.3rem; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
-  .say input { font-size: var(--step-1); padding: .85rem 1rem; }
-  .projector { grid-area: projector; margin: 0; position: relative; }
-  .projector::before { content: ''; position: absolute; inset: -12% -8% -6%; background: radial-gradient(60% 55% at 50% 45%, color-mix(in srgb, var(--beam) 16%, transparent), transparent 70%); pointer-events: none; z-index: -1; }
-  .projector .screen { border-radius: 4px; box-shadow: 0 0 0 1px rgb(255 255 255 / .06), 0 30px 80px -30px color-mix(in srgb, var(--beam) 35%, transparent); }
-  :global([data-theme='table']) .projector .screen { box-shadow: 0 0 0 10px var(--mount), 0 0 0 11px #D7DDE4, 0 24px 50px -24px rgb(40 60 90 / .5); }
-  .projector-caption { display: flex; justify-content: space-between; gap: 1rem; margin-top: .9rem; color: var(--muted); font-size: .95rem; }
-  .tray { grid-area: tray; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(118px, 1fr); gap: .6rem; overflow-x: auto; padding: .4rem .2rem .8rem; scrollbar-width: thin; }
-  .tray-slot { background: var(--mount); border: 0; border-radius: 5px; padding: 5px 5px 12px; cursor: pointer; box-shadow: var(--mount-shadow); transition: transform .2s var(--ease); }
-  .tray-slot .screen { display: block; border-radius: 1px; }
-  .tray-slot[aria-pressed='true'] { transform: translateY(-5px); box-shadow: var(--mount-shadow), 0 0 0 2px var(--accent); }
-  .table-section { background: var(--wall); border-block: 1px solid var(--line); }
-  :global([data-theme='table']) .table-section { background: linear-gradient(#FDFEFF, #F2F6FA); }
-  .more { margin-top: 2.2rem; }
+
+  .cinema { position: relative; margin: 0; display: grid; justify-items: center; padding-inline: var(--gutter); isolation: isolate; }
+  .screen-wrap { position: relative; width: min(100%, 1120px); border-radius: 6px; box-shadow: 0 0 0 1px rgb(255 255 255 / .07), 0 0 110px -18px color-mix(in srgb, var(--beam) 42%, transparent), 0 50px 120px -50px rgb(0 0 0 / .95); }
+  .screen-wrap .screen { border-radius: 6px; }
+  .screen-wrap::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--beam); opacity: 0; pointer-events: none; }
+  .screen-wrap[data-flash]::after { animation: shutter .28s ease-out; }
+  @keyframes shutter { from { opacity: .3; } to { opacity: 0; } }
+
+  /* The projector's beam: a soft cone of light rising from below the screen, with dust drifting through it. */
+  .beam { position: absolute; z-index: -1; left: 50%; bottom: -55%; width: 160%; height: 190%; transform: translateX(-50%); pointer-events: none;
+    background: conic-gradient(from 180deg at 50% 100%, transparent 0deg 161deg, color-mix(in srgb, var(--beam) 7%, transparent) 168deg, color-mix(in srgb, var(--beam) 13%, transparent) 180deg, color-mix(in srgb, var(--beam) 7%, transparent) 192deg, transparent 199deg 360deg);
+    filter: blur(26px); animation: flicker 7s steps(1) infinite; }
+  .beam::after { content: ''; position: absolute; inset: 20% 38% 30%; opacity: .5;
+    background-image: radial-gradient(1.5px 1.5px at 12% 20%, var(--beam), transparent), radial-gradient(1px 1px at 68% 34%, var(--beam), transparent), radial-gradient(1.5px 1.5px at 40% 62%, var(--beam), transparent), radial-gradient(1px 1px at 82% 76%, var(--beam), transparent), radial-gradient(1px 1px at 25% 88%, var(--beam), transparent);
+    background-size: 100% 50%; animation: drift 16s linear infinite; }
+  @keyframes flicker { 0%, 100% { opacity: 1; } 47% { opacity: .93; } 48% { opacity: 1; } 81% { opacity: .96; } }
+  @keyframes drift { from { background-position: 0 0; } to { background-position: 0 -100%; } }
+
+  .console { width: min(100%, 1120px); display: grid; gap: 1rem; margin-top: 1.6rem; }
+  .say input { font-size: var(--step-1); padding: .8rem 1rem; }
+  .now-showing { grid-column: 1 / -1; max-width: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; color: var(--muted); font-size: .95rem; }
+  .now-showing b { color: var(--ink); font-weight: 600; }
+
+  /* Film on a reel: sprocket holes above and below, the current frame lit. */
+  .reel { position: relative; margin-top: clamp(2.2rem, 4vw, 3rem); background: #09090B; border-block: 1px solid #1D1E23; padding-block: 26px; }
+  .reel::before, .reel::after { content: ''; position: absolute; left: 0; right: 0; height: 9px; background: repeating-linear-gradient(90deg, transparent 0 9px, #2A2B31 9px 21px); }
+  .reel::before { top: 8px; }
+  .reel::after { bottom: 8px; }
+  .reel-track { display: flex; gap: 12px; overflow-x: auto; padding: 4px var(--gutter); scrollbar-width: none; }
+  .reel-track::-webkit-scrollbar { display: none; }
+  .frame { flex: 0 0 clamp(148px, 16vw, 210px); border: 0; padding: 0; background: #000; border-radius: 2px; cursor: pointer; opacity: .5; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+  .frame .screen { display: block; border-radius: 2px; }
+  .frame:hover, .frame:focus-visible { opacity: .85; }
+  .frame[aria-pressed='true'] { opacity: 1; transform: translateY(-2px); box-shadow: 0 0 0 2px var(--accent), 0 0 24px -4px color-mix(in srgb, var(--accent) 60%, transparent); }
+
+  :global([data-theme='table']) .beam { display: none; }
+  :global([data-theme='table']) .screen-wrap { box-shadow: 0 0 0 12px var(--mount), 0 0 0 13px #D3DAE2, 0 30px 60px -30px rgb(40 60 90 / .55); }
+
+  /* The light box: a backlit surface with loose slides on it, in both themes. */
+  .box-section { padding-top: clamp(4rem, 9vw, 7rem); }
+  .lightbox { display: grid; gap: clamp(1.4rem, 2.6vw, 2.4rem); grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); padding: clamp(1.4rem, 4vw, 3.2rem); border-radius: 18px;
+    background: radial-gradient(120% 90% at 50% 35%, #FFFFFF 0%, #F1F4F8 55%, #DFE6EE 100%);
+    box-shadow: 0 0 0 1px #C9D2DC, 0 0 0 10px #1C1E24, 0 0 0 11px #2B2E36, 0 0 140px -30px rgb(255 255 255 / .35); }
+  :global([data-theme='table']) .lightbox { box-shadow: 0 0 0 1px #C9D2DC, 0 0 0 10px #E3E8EE, 0 0 0 11px #CDD5DE, 0 30px 60px -40px rgb(40 60 90 / .45); }
+  .loose { transform: rotate(var(--tilt)); transition: transform .35s var(--ease); }
+  .loose :global(.mount) { --mount: #FFFFFF; --mount-ink: #4A4F59; box-shadow: 0 1px 0 rgb(0 0 0 / .05), 0 12px 24px -14px rgb(30 40 60 / .45); }
+  .loose:hover, .loose:focus-within { transform: rotate(0deg) translateY(-6px) scale(1.025); z-index: 1; }
+  .family-links { list-style: none; margin: 2.2rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .family-links a { display: inline-flex; align-items: center; gap: .55rem; border: 1px solid var(--line); border-radius: 999px; padding: .45rem .55rem .45rem .95rem; text-decoration: none; font-weight: 600; }
+  .family-links a:hover { border-color: var(--ink); }
+  .family-links span { min-width: 1.8rem; text-align: center; border-radius: 999px; background: var(--wall); color: var(--muted); font-weight: 500; font-size: .85rem; padding: .1rem .45rem; }
+
   .how-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 2rem 4rem; }
   .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; counter-reset: s; }
   .steps li { display: grid; gap: .4rem; padding-left: 3.2rem; position: relative; counter-increment: s; }
   .steps li::before { content: counter(s); position: absolute; left: 0; top: -.1rem; width: 2.1rem; height: 2.1rem; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); font-weight: 650; color: var(--accent); }
+
   .ai-section { background: var(--wall); border-block: 1px solid var(--line); }
   .ai-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem 4rem; align-items: center; }
-  .ai-grid pre { font-size: .95rem; }
-  .doc-grid { display: grid; gap: 1.2rem; justify-items: start; }
+  .chat { display: grid; gap: .8rem; padding: clamp(1rem, 2.5vw, 1.6rem); border: 1px solid var(--line); border-radius: 18px; background: var(--bg); box-shadow: 0 30px 70px -40px rgb(0 0 0 / .7); }
+  .msg { margin: 0; max-width: 92%; line-height: 1.45; }
+  .msg.user { justify-self: end; background: var(--accent); color: var(--accent-ink); padding: .75rem 1rem; border-radius: 16px 16px 4px 16px; font-weight: 500; }
+  .msg.tool { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .msg.tool span { font: .8rem/1.2 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: .32rem .65rem; }
+  .msg.bot { display: grid; gap: .85rem; background: var(--wall); border: 1px solid var(--line); padding: .9rem 1rem 1rem; border-radius: 16px 16px 16px 4px; }
+  .mini-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .mini-strip .screen { border-radius: 3px; }
+
+  .doc-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 2rem 4rem; align-items: center; }
+  .doc-grid .section-head { margin-bottom: 0; }
+  .scorecard { border: 1px solid var(--line); border-radius: 18px; padding: 1.6rem; background: var(--wall); display: grid; gap: 1.2rem; }
+  .grade { display: flex; align-items: center; gap: 1rem; color: var(--muted); }
+  .grade b { width: 4.2rem; height: 4.2rem; border-radius: 50%; display: grid; place-items: center; font-size: 2rem; color: var(--ink); border: 3px solid var(--accent); }
+  .scorecard ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+  .scorecard li { display: grid; grid-template-columns: 4.6rem 1fr; gap: .8rem; padding-top: .7rem; border-top: 1px solid var(--line); color: var(--muted); }
+  .scorecard li b { color: var(--ink); font-weight: 600; }
+
   @media (max-width: 900px) {
-    /* On phones the projector sits right under the headline so typing shows its effect immediately. */
-    .hero { display: flex; flex-direction: column; align-items: stretch; gap: 1.2rem; }
-    .hero-copy { display: contents; }
-    .hero-copy h1 { order: 1; }
-    .hero-copy .lede { order: 2; }
-    .projector { order: 3; }
-    .say { order: 4; }
-    .hero-copy :global(.swatches) { order: 5; }
-    .tray { order: 6; }
-    .hero-actions { order: 7; }
-    .how-grid, .ai-grid { grid-template-columns: 1fr; }
+    .theatre-head, .how-grid, .ai-grid, .doc-grid { grid-template-columns: 1fr; }
+    .theatre-head h1 { max-width: none; }
+    .frame { flex-basis: 140px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .beam, .beam::after { animation: none; }
   }
 </style>

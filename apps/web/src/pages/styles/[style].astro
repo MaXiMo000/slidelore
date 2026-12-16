@@ -12,7 +12,7 @@ const moves = { rise: 'rise into place', wipe: 'wipe in', fade: 'fade in' }[s.mo
 ---
 <Base title={`${s.name} slide style | Slidelore`} description={`${s.name}: ${s.font.display} with ${s.font.text}, ${s.mood.join(', ')}. ${patterns.length} free slide layouts in this look.`} path={`/styles/${s.id}`} image={`/media/title/${s.id}.jpg`}>
   <div class="wrap page">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/styles">Styles</a> / <span aria-current="page">{s.name}</span></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/styles">Looks</a> / <span aria-current="page">{s.name}</span></nav>
     <header class="page-head">
       <h1>{s.name}</h1>
       <p class="lede">{s.font.display} for headlines, {s.font.text} for text. {s.dark ? 'A dark' : 'A light'} look that feels {s.mood.join(', ')}. Builds {moves}.</p>

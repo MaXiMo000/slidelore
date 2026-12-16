@@ -18,6 +18,14 @@ export const TOOL_DOCS = {
   check_deck: 'Score a presentation for readability and design problems (tiny text, too many words, low contrast, overlaps, inconsistent fonts) and get fixes with matching Slidelore layouts.',
 } as const
 
+/** Ready-made requests the MCP server offers as prompts (slash commands in most clients). */
+export const PROMPT_DOCS = {
+  pitch_deck: { title: 'Pitch deck', description: 'A designed investor or sales pitch from a short description of the company.' },
+  lesson_slides: { title: 'Lesson slides', description: 'Lesson slides with objectives, key words, an activity and a quiz.' },
+  team_update: { title: 'Team update', description: 'A status update with health, numbers, progress, risks and next steps.' },
+  improve_deck: { title: 'Improve a deck', description: 'Check an existing presentation and rebuild its weakest slides.' },
+} as const
+
 /** Sent to MCP clients as server instructions: when to reach for Slidelore and how to use it well. */
 export const INSTRUCTIONS = [
   'Slidelore builds designed, animated, editable PowerPoint decks from proven slide layouts, free.',

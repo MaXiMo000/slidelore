@@ -28,10 +28,12 @@ const ld = {
 
     <div class="stage-col">
       <div class="stage">
-        <div class="screen" data-screen data-stage set:html={slideHTML(p.id, s.id)} />
+        <div class="screen" data-screen data-stage style="view-transition-name: slide-active" set:html={slideHTML(p.id, s.id)} />
       </div>
       <div class="stage-bar">
         <button class="btn small" type="button" data-play>Play the build</button>
+        <button class="btn small" type="button" data-present>Present</button>
+        <span class="muted keys">Use ← and → to flip through looks</span>
         <span class="muted" data-status role="status" aria-live="polite"></span>
       </div>
     </div>
@@ -62,7 +64,7 @@ const ld = {
         <button class="btn primary" type="button" data-pptx>Download PowerPoint</button>
         <button class="btn" type="button" data-html>Download HTML</button>
       </div>
-      <p class="muted small-print">Opens in PowerPoint, Keynote and Google Slides with real, editable text. {s.font.display === s.font.text ? `Font: ${s.font.text}` : `Fonts: ${s.font.display} and ${s.font.text}`}, free from Google Fonts.</p>
+      <p class="muted small-print">Opens in PowerPoint, Keynote and Google Slides with real, editable text. <span data-fonts>{s.font.display === s.font.text ? `Font: ${s.font.text}` : `Fonts: ${s.font.display} and ${s.font.text}`}</span>, free from Google Fonts.</p>
 
       <details class="panel-block editor" open>
         <summary>Your words</summary>
@@ -103,7 +105,7 @@ const ld = {
 <script>
   import { patternById, styleById, type Spec } from '@slidelore/engine/core'
   import { buildForm, readForm } from '../../../client/editor.ts'
-  import { action, downloadHTML, downloadPPTX } from '../../../client/export.ts'
+  import { action, downloadHTML, downloadPPTX, present } from '../../../client/export.ts'
   import { playOnHover, ready, replay, scale, show, specFor } from '../../../client/stage.ts'
 
   const root = document.querySelector<HTMLElement>('[data-pattern]')!
@@ -145,12 +147,29 @@ const ld = {
     style = a.dataset.look!
     await ready([style])
     render(true)
-    document.querySelectorAll('[data-look]').forEach((x) => x.toggleAttribute('aria-current', x === a))
-    document.querySelector('[data-style-name]')!.textContent = styleById(style)!.name
+    document.querySelectorAll('[data-look]').forEach((x) => (x === a ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')))
+    strip.scrollTo({ left: a.offsetLeft - strip.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' })
+    const st = styleById(style)!
+    document.querySelector('[data-style-name]')!.textContent = st.name
+    document.querySelector('[data-fonts]')!.textContent = st.font.display === st.font.text ? `Font: ${st.font.text}` : `Fonts: ${st.font.display} and ${st.font.text}`
+    document.title = `${p.name} slide, ${st.name} style | Slidelore`
     history.replaceState(null, '', `/m/${p.id}/${style}`)
   }))
 
+  const strip = document.querySelector<HTMLElement>('.looks')!
+  const looks = [...document.querySelectorAll<HTMLAnchorElement>('[data-look]')]
+  const here = looks.find((x) => x.hasAttribute('aria-current'))
+  if (here) strip.scrollLeft = here.offsetLeft - strip.clientWidth / 2 + here.offsetWidth / 2
+  // Arrow keys flip through the looks, unless someone is typing.
+  addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
+    if ((e.target as Element).closest('input, textarea, select, [contenteditable]')) return
+    const i = looks.findIndex((x) => x.dataset.look === style)
+    looks[(i + (e.key === 'ArrowRight' ? 1 : -1) + looks.length) % looks.length].click()
+  })
+
   document.querySelector('[data-play]')!.addEventListener('click', () => replay(stage))
+  action(document.querySelector('[data-present]')!, status, async () => present([spec], p.name))
   action(document.querySelector('[data-pptx]')!, status, async () => { await downloadPPTX([spec], `${p.name} ${styleById(style)!.name}`); return 'Downloaded. Open it in PowerPoint, Keynote or Google Slides.' })
   action(document.querySelector('[data-html]')!, status, async () => { await downloadHTML([spec], `${p.name} ${styleById(style)!.name}`, style); return 'Downloaded. Open the file in any browser and press the right arrow to present.' })
   action(document.querySelector('[data-copy]')!, status, async () => {
@@ -171,7 +190,10 @@ const ld = {
   .panel h1 { font-size: var(--step-4); }
   .panel .lede { font-size: 1.1rem; }
   .panel-block { display: grid; gap: .6rem; }
-  .looks { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .looks { position: relative; display: flex; gap: .4rem; overflow-x: auto; padding: 6px 6px 10px; margin-inline: -6px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .look { flex: 0 0 auto; }
+  .keys { font-size: .85rem; }
+  @media (hover: none) { .keys { display: none; } }
   .look span { display: grid; grid-template-columns: 1fr 1fr; width: 2.1rem; height: 2.1rem; border-radius: 50%; overflow: hidden; border: 2px solid var(--line); transform: rotate(-35deg); }
   .look span i:first-child { background: var(--sw-bg); }
   .look span i:last-child { background: var(--sw-accent); }

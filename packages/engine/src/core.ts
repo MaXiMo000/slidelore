@@ -11,7 +11,7 @@ export { renderDeckHTML } from './render/deck-html.ts'
 export { compose, composeDeck, normalize, contentFor, ComposeError, LIMITS, type SlideInput, type DeckRequest } from './compose.ts'
 export { parseOutline, type Outline } from './outline.ts'
 export { searchPatterns, searchStyles } from './search.ts'
-export { SITE, CITE, TOOL_DOCS, momentUrl, posterUrl, searchSlides, getSlide, listStyles, listPatterns } from './agent.ts'
+export { SITE, CITE, TOOL_DOCS, PROMPT_DOCS, momentUrl, posterUrl, searchSlides, getSlide, listStyles, listPatterns } from './agent.ts'
 
 /** The content field a visitor's headline should replace, if any. */
 export const headlineOf = (p: { headline?: string | null }) => (p.headline === undefined ? 'title' : p.headline)

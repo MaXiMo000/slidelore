@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
-import { TOOL_DOCS } from '@slidelore/engine/core'
+import { patterns, PROMPT_DOCS, styles, TOOL_DOCS } from '@slidelore/engine/core'
 
 const remote = new URL('/mcp', Astro.site).href
 const clients: { name: string; how: string; code: string }[] = [
@@ -23,7 +23,7 @@ const ld = {
   <div class="wrap ai-page">
     <header class="a-head">
       <h1>Slidelore for AI assistants</h1>
-      <p class="lede">Assistants are good at writing what a slide should say and bad at making it look good. Connect Slidelore and they pick a proven layout for every slide, then hand back a deck you can edit. Free, no account, no API key.</p>
+      <p class="lede">Assistants are good at writing what a slide should say and bad at making it look good. Connect Slidelore and they pick one of {patterns.length} proven layouts for every slide, in any of {styles.length} looks, then hand back a deck you can edit. Free, no account, no API key.</p>
       <p class="say">Then ask for any presentation and add <strong>“use slidelore”</strong>.</p>
     </header>
 
@@ -37,11 +37,16 @@ const ld = {
           </article>
         ))}
       </div>
-      <p class="muted">The local server (npx) writes .pptx files straight to your project. The hosted server at {remote} returns links where you preview and download each deck.</p>
+      <p class="muted">The local server (npx) writes .pptx files straight to your project. The hosted server at {remote} returns three links for every deck: one to preview it, one that downloads the editable PowerPoint, and one to present it in the browser.</p>
     </section>
 
     <section aria-labelledby="tools"><h2 id="tools">What your assistant can do</h2>
       <dl class="tools">{Object.entries(TOOL_DOCS).map(([name, doc]) => <div><dt><code>{name}</code></dt><dd>{doc}</dd></div>)}</dl>
+    </section>
+
+    <section aria-labelledby="prompts"><h2 id="prompts">Ready-made prompts</h2>
+      <p class="muted">The server also offers four prompts. Most clients list them as slash commands, for example <code>/mcp__slidelore__pitch_deck</code> in Claude Code.</p>
+      <dl class="tools">{Object.entries(PROMPT_DOCS).map(([name, doc]) => <div><dt><code>{name}</code></dt><dd><b>{doc.title}.</b> {doc.description}</dd></div>)}</dl>
     </section>
 
     <section aria-labelledby="always"><h2 id="always">Make it the default</h2>

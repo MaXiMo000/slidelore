@@ -1,6 +1,6 @@
 # slidelore
 
-Designed, animated, editable slide decks for people and AI assistants. This package is the [Slidelore](https://slidelore.com) command line and MCP server: search 41 proven slide layouts, compose PowerPoint decks from an outline in 16 looks, and check any `.pptx` for readability problems. Everything runs locally; nothing is uploaded.
+Designed, animated, editable slide decks for people and AI assistants. This package is the [Slidelore](https://slidelore.com) command line and MCP server: search 80 proven slide layouts, compose PowerPoint decks from an outline in 32 looks, and check any `.pptx` for readability problems. Everything runs locally; nothing is uploaded.
 
 <!-- mcp-name: com.slidelore/slidelore -->
 

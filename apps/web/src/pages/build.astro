@@ -2,7 +2,9 @@
 import Base from '../layouts/Base.astro'
 import Swatches from '../components/Swatches.astro'
 
-const EXAMPLE = `# Groceries that plan themselves
+// Starting outlines; each one shows off a different set of layouts the outline reader can pick.
+const TEMPLATES: Record<string, { label: string; outline: string }> = {
+  pitch: { label: 'A pitch', outline: `# Groceries that plan themselves
 Pantry turns a week of meals into one tap at checkout.
 
 ## Agenda
@@ -27,6 +29,13 @@ Families spend four hours a week deciding what to eat and buy.
 2. Compare: it finds the cheapest store nearby
 3. Checkout: one tap, delivered tomorrow
 
+## Plans
+| Plan | Price | People |
+|---|---|---|
+| Solo | $4 | 1 |
+| Family | $9 | 6 |
+| School | $290 | 500 |
+
 ## Build it or buy it?
 ### Build
 Own every detail
@@ -38,22 +47,107 @@ Ship this quarter
 - Vendor handles upkeep
 
 ## Thank you
-Ana Souza · CEO, Pantry
-ana@pantry.example`
+Ana Souza, CEO, Pantry
+ana@pantry.example` },
+  lesson: { label: 'A lesson', outline: `# The water cycle
+Year 6 science, week 3
+
+## Learning objectives
+- Name the three states of water
+- Explain how clouds form
+- Draw the water cycle from memory
+
+## Where does rain come from?
+Think of the last time it rained.
+
+## Key words
+- Evaporation: water warms up and rises as vapour
+- Condensation: vapour cools into tiny droplets
+- Precipitation: water falls as rain, snow or hail
+
+## How the cycle works
+1. Evaporate: the sun warms seas and lakes
+2. Condense: vapour cools into clouds
+3. Fall: droplets join and fall as rain
+4. Collect: rivers carry water back to the sea
+
+## What makes clouds form?
+- Warm air rising and cooling ✓
+- Wind blowing dust around
+- The pull of the moon
+why: Rising air cools, and the vapour in it condenses into droplets.
+
+## Clouds and rain
+### Myths
+- Clouds are made of steam
+- Rain is pure water
+### Facts
+- Clouds are tiny droplets of liquid water
+- Rain picks up dust and gases as it falls
+
+## Recap
+- Water changes state as it heats and cools
+- The sun powers the whole cycle
+- The same water has cycled for billions of years` },
+  team: { label: 'A team update', outline: `# Platform team update
+Week 24
+
+## Where we are
+- Mobile apps: on track — both stores approved the build
+- Payments: at risk — bank review needs five more days
+- Support: off track — two hires start late
+
+## This week in numbers
+- 98.7% on-time deliveries
+- 36 min average delivery
+- 4.8 customer rating
+- 412 new teams
+
+## This week
+### Done
+- Live sync between phones
+- Fixed the offline crash
+### Doing
+- Who-bought-what labels
+- Beta with 40 families
+### Next
+- Store screenshots
+- Launch email
+
+## Launch risks
+- Payment approval is late — high — launch with cards only
+- Traffic spike on launch day — medium — load test at ten times forecast
+
+## Launch checklist
+- [x] Release build approved
+- [x] Privacy labels filled in
+- [ ] Support articles published
+- [ ] Launch email scheduled
+
+## Next steps
+- Finish the payment fallback — Dev team — Fri
+- Book the launch-day rota — Sam — Wed
+- Send the beta survey — Priya — Today` },
+}
 ---
 <Base title="Build a deck from an outline | Slidelore" description="Write a plain outline, pick a look, and get a designed, animated deck you can edit in PowerPoint, Keynote or Google Slides. Free, and nothing is uploaded.">
   <div class="wrap builder">
     <header class="b-head">
       <h1>Build a deck</h1>
-      <p class="lede">Write an outline. Each “##” becomes a slide, and Slidelore picks the layout from what you wrote: numbers, steps, dates, two options, a question. Everything happens in your browser.</p>
+      <p class="lede">Write an outline. Each “##” becomes a slide, and Slidelore picks the layout from what you wrote: numbers, steps, tables, checklists, a quiz, a status update. Everything happens in your browser.</p>
     </header>
 
     <div class="b-grid">
       <div class="b-input">
         <div class="field">
           <label for="outline">Outline</label>
-          <textarea id="outline" rows="26" spellcheck="true">{EXAMPLE}</textarea>
+          <textarea id="outline" rows="26" spellcheck="true">{TEMPLATES.pitch.outline}</textarea>
         </div>
+        <div class="templates" role="group" aria-label="Start from an example">
+          <span class="label">Start from</span>
+          {Object.entries(TEMPLATES).map(([id, t]) => <button type="button" data-template={id}>{t.label}</button>)}
+        </div>
+        <script type="application/json" data-templates set:html={JSON.stringify(Object.fromEntries(Object.entries(TEMPLATES).map(([id, t]) => [id, t.outline])))} />
         <details class="cheats">
           <summary>How to write the outline</summary>
           <ul>
@@ -61,12 +155,14 @@ ana@pantry.example`
             <li><code>## Heading</code> starts a slide.</li>
             <li>Bullets that start with a number (<code>- 412 paying teams</code>) become a big number, stats or a KPI grid.</li>
             <li><code>- Label: 41%</code> lines become a ranking, or a trend line when the labels are years or months.</li>
+            <li>A Markdown table (<code>| Plan | Price |</code>) becomes a table; <code>- [x] Done</code> lines become a checklist.</li>
+            <li><code>- Payments: at risk — bank review</code> lines become a status report.</li>
+            <li>A heading ending in “?” with options, one marked <code>✓</code>, becomes a quiz; without options it is a question slide.</li>
+            <li><code>### Done</code>, <code>### Doing</code>, <code>### Next</code> groups make a board; <code>### Myths</code> and <code>### Facts</code>, or <code>### Do</code> and <code>### Don't</code>, make a comparison; four SWOT groups make a SWOT.</li>
+            <li>Headings like Learning objectives, Key words, Next steps (<code>- task — owner — due</code>), Risks, Contact or Coffee break pick their own layouts.</li>
             <li>Bullets that start with a time (<code>- 09:00 Welcome</code>) become a schedule; <code>- Question? Answer</code> becomes an FAQ.</li>
-            <li>A fenced code block becomes a code slide.</li>
-            <li>Bullets that start with a year or month (<code>- 2024: Launched</code>) become a timeline.</li>
-            <li><code>1. Step: detail</code> becomes a process.</li>
-            <li>Two <code>### groups</code> become a side-by-side choice (add “(recommended)” to one), or pros and cons when named that way.</li>
-            <li>A heading that ends with “?” becomes a question slide; <code>&gt; quote</code> becomes a quote.</li>
+            <li>A fenced code block becomes a code slide; dated bullets (<code>- 2024: Launched</code>) become a timeline; <code>1. Step: detail</code> becomes a process.</li>
+            <li>Two <code>### groups</code> become a side-by-side choice (add “(recommended)” to one), or pros and cons when named that way; <code>&gt; quote</code> becomes a quote.</li>
             <li>Force a layout with <code>pattern: big-number</code> under a heading. <a href="/library">See all layouts</a>.</li>
           </ul>
         </details>
@@ -101,9 +197,20 @@ ana@pantry.example`
   const issues = document.querySelector<HTMLElement>('[data-issues]')!
   const fromUrl = new URLSearchParams(location.search).get('style')
   let style = fromUrl && styleById(fromUrl) ? fromUrl : 'night-editorial'
-  document.querySelector<HTMLInputElement>(`input[name="look"][value="${style}"]`)!.checked = true
+  const picked = document.querySelector<HTMLInputElement>(`input[name="look"][value="${style}"]`)!
+  picked.checked = true
+  picked.dispatchEvent(new Event('change', { bubbles: true }))
   const saved = localStorage.getItem('slidelore.outline')
   if (saved) area.value = saved
+
+  const templates = JSON.parse(document.querySelector('[data-templates]')!.textContent!) as Record<string, string>
+  document.querySelectorAll<HTMLButtonElement>('[data-template]').forEach((b) => b.addEventListener('click', () => {
+    const edited = area.value.trim() !== '' && !Object.values(templates).includes(area.value)
+    if (edited && !confirm('Replace your outline with this example? Your current outline will be lost.')) return
+    area.value = templates[b.dataset.template!]
+    area.dispatchEvent(new Event('input'))
+    area.focus()
+  }))
 
   let current: ReturnType<typeof deck> | null = null
 
@@ -160,6 +267,10 @@ ana@pantry.example`
   .b-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem; align-items: start; }
   .b-input { position: sticky; top: 84px; display: grid; gap: 1rem; }
   #outline { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: .92rem; min-height: 60vh; }
+  .templates { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+  .templates .label { margin-right: .3rem; }
+  .templates button { border: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: .92rem; padding: .35rem .85rem; border-radius: 999px; cursor: pointer; }
+  .templates button:hover { border-color: var(--ink); }
   .cheats summary { cursor: pointer; font-weight: 650; }
   .cheats ul { padding-left: 1.1rem; display: grid; gap: .35rem; color: var(--muted); font-size: .95rem; }
   .b-output { display: grid; gap: 1.2rem; }

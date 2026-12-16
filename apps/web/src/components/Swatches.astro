@@ -1,14 +1,31 @@
 ---
-import { styles } from '../lib/library.ts'
+import { styleById, styles } from '../lib/library.ts'
 type Props = { name: string; selected: string; legend: string }
 const { name, selected, legend } = Astro.props
 ---
-<fieldset class="swatches">
-  <legend class="visually-hidden">{legend}</legend>
-  {styles.map((s) => (
-    <label class="swatch" title={s.name}>
-      <input type="radio" name={name} value={s.id} checked={s.id === selected} aria-label={s.name} />
-      <span style={`--sw-bg:${s.color.bg};--sw-accent:${s.color.accent}`}><i /><i /></span>
-    </label>
-  ))}
+<fieldset class="swatches" data-swatches>
+  <legend class="label">{legend}: <b data-look-name>{styleById(selected)?.name}</b></legend>
+  <div class="swatch-strip">
+    {styles.map((s) => (
+      <label class="swatch" title={s.name}>
+        <input type="radio" name={name} value={s.id} checked={s.id === selected} aria-label={s.name} />
+        <span style={`--sw-bg:${s.color.bg};--sw-accent:${s.color.accent}`}><i /><i /></span>
+      </label>
+    ))}
+  </div>
 </fieldset>
+
+<script>
+  // Names the chosen look next to the legend and keeps it in view in the strip, for every picker on the page.
+  for (const set of document.querySelectorAll<HTMLFieldSetElement>('[data-swatches]')) {
+    const name = set.querySelector<HTMLElement>('[data-look-name]')!
+    const strip = set.querySelector<HTMLElement>('.swatch-strip')!
+    set.addEventListener('change', () => {
+      const checked = set.querySelector<HTMLInputElement>('input:checked')
+      if (!checked) return
+      name.textContent = checked.getAttribute('aria-label')
+      const sw = checked.closest<HTMLElement>('.swatch')!
+      strip.scrollTo({ left: sw.offsetLeft - strip.clientWidth / 2 + sw.offsetWidth / 2, behavior: 'smooth' })
+    })
+  }
+</script>

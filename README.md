@@ -8,10 +8,10 @@
 
 ## What you get
 
-- **41 layouts in 16 looks**: openers, big numbers, charts, comparisons, timelines, teams, pricing, market size, questions, closers. Every layout works in every look, and every text colour passes WCAG AA contrast.
+- **80 layouts in 32 looks (2,560 designs)**: openers, big numbers, charts and tables, comparisons, diagrams (SWOT, decision trees, journey maps, org charts), timelines, quizzes and lesson slides, status reports, OKRs and risks, pricing and closers. Every layout works in every look, and every text colour passes WCAG AA contrast.
 - **Your words, fitted**: text is measured with the real fonts, shrunk to fit and balanced, so nothing overflows.
 - **Editable exports**: `.pptx` with real text, shapes, native charts, speaker notes and build animations; a single-file HTML presentation; Google Slides through `.pptx`.
-- **Deck builder**: write a Markdown outline and Slidelore picks a layout for each slide from what you wrote.
+- **Deck builder**: write a Markdown outline (bullets, numbers, tables, checklists, quizzes, grouped sections) and Slidelore picks a layout for each slide from what you wrote.
 - **Deck doctor**: drop in any `.pptx` for a score and fixes (tiny text, walls of words, weak contrast, overlaps, font sprawl). It runs in the browser; files are never uploaded.
 - **Built for agents**: MCP server (local and hosted), CLI, REST API, `llms.txt`, and a Markdown twin of every page.
 
@@ -40,6 +40,8 @@ Cursor, VS Code, Codex, Gemini CLI and others take the same command (`npx -y sli
 | `compose_deck` | Builds the deck: a `.pptx` file locally, or a link to preview and download |
 | `check_deck` | Scores a deck and lists fixes |
 
+The server also sends usage instructions to the client and offers four prompts (`pitch_deck`, `lesson_slides`, `team_update`, `improve_deck`). Results come as structured content; the hosted server returns links to preview, download and present each deck.
+
 ## Command line
 
 ```bash
@@ -58,7 +60,7 @@ Every slide is a small JSON spec of positioned elements on a 1920 × 1080 canvas
 - PowerPoint through PptxGenJS, plus PresentationML timing so builds play on click;
 - an SVG or native, editable chart.
 
-Text is fitted with the same line-breaking algorithm everywhere, measuring with canvas in the browser and with the font files in Node, so line breaks match. A lint pass checks every layout × look × sample (1,968 slides) for overflow, overlaps, contrast and readable sizes on every test run.
+Text is fitted with the same line-breaking algorithm everywhere, measuring with canvas in the browser and with the font files in Node, so line breaks match. A lint pass checks every layout × look × sample (7,680 slides) for overflow, overlaps, contrast and readable sizes on every test run.
 
 ## Project layout
 
@@ -93,7 +95,7 @@ node scripts/sheets.ts out/       # contact sheets and lint report for every sli
 The site is static (Cloudflare Pages); the API and hosted MCP server are a Cloudflare Worker with an R2 bucket for shared decks. Both fit the free plans.
 
 1. Create the R2 bucket `slidelore-decks` and the Pages project `slidelore`.
-2. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets; pushes to `main` deploy both.
+2. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets; pushes to `main` deploy both. The Worker counts which tools, layouts and looks are used (Workers Analytics Engine dataset `slidelore_usage`); it never stores what people type.
 3. To serve `/v1` and `/mcp` from the site's domain, enable the routes in `apps/worker/wrangler.toml`.
 4. Tag `v*` to publish the CLI to npm (needs `NPM_TOKEN`).
 

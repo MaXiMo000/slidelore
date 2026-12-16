@@ -51,7 +51,7 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--ink);
   font: 400 var(--step-0)/1.55 var(--font);
   font-optical-sizing: auto;
@@ -120,9 +120,12 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 a.mount:hover, a.mount:focus-visible { transform: translateY(-2px); transition: transform .2s var(--ease); }
 .light-table { display: grid; gap: 1.4rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 
-/* swatches */
-.swatches { display: flex; flex-wrap: wrap; gap: .45rem; padding: 0; margin: 0; border: 0; }
-.swatch { position: relative; }
+/* look picker: a strip of palette swatches with the chosen look named above it */
+.swatches { display: block; min-width: 0; padding: 0; margin: 0; border: 0; }
+.swatches legend { float: left; width: 100%; padding: 0; margin-bottom: .45rem; }
+.swatches legend b { color: var(--ink); font-weight: 600; }
+.swatch-strip { clear: both; position: relative; display: flex; gap: .45rem; overflow-x: auto; padding: 6px 6px 10px; margin-inline: -6px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.swatch { position: relative; flex: 0 0 auto; }
 .swatch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .swatch span { display: grid; grid-template-columns: 1fr 1fr; width: 2.3rem; height: 2.3rem; border-radius: 50%; overflow: hidden; border: 2px solid var(--line); transform: rotate(-35deg); }
 .swatch span i:first-child { background: var(--sw-bg); }
@@ -141,6 +144,15 @@ pre { margin: 0; background: var(--wall); border: 1px solid var(--line); border-
 .site-foot .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; justify-content: space-between; }
 .site-foot nav { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; }
 
+/* Film grain on the dark stage, kept well below the threshold where it would read as noise. */
+[data-theme='stage'] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* Page transitions: pages crossfade, and a slide you click grows into the next page's stage. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+::view-transition-group(slide-active) { animation-duration: .42s; animation-timing-function: var(--ease); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

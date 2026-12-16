@@ -1,49 +1,67 @@
 ---
 import Base from '../../layouts/Base.astro'
-import Mount from '../../components/Mount.astro'
-import { styles } from '../../lib/library.ts'
+import { patterns, slideHTML, styles } from '../../lib/library.ts'
+
+// Three slides fanned like a hand of cards: an opener, numbers and a quote show a look's range.
+const HAND = ['stat-trio', 'quote', 'title']
+const light = styles.filter((s) => !s.dark).length
 ---
-<Base title="Slide styles: twelve looks for every layout | Slidelore" description="Twelve complete slide looks, each with its own type pairing, palette and way of moving. Every layout works in every look.">
+<Base title={`Slide looks: ${styles.length} complete styles for every layout | Slidelore`} description={`${styles.length} complete slide looks, each with its own type pairing, palette and way of moving. Every one of the ${patterns.length} layouts works in every look.`}>
   <div class="wrap page">
     <header class="page-head">
-      <h1>Twelve looks</h1>
+      <h1>{styles.length} looks, one for every room</h1>
       <p class="lede">Each look is a type pairing, a palette and a way of moving. Every layout works in every look, and every text colour passes accessibility contrast.</p>
+      <div class="filters" role="group" aria-label="Show looks">
+        <button type="button" data-tone="" aria-pressed="true">All {styles.length}</button>
+        <button type="button" data-tone="light" aria-pressed="false">Light {light}</button>
+        <button type="button" data-tone="dark" aria-pressed="false">Dark {styles.length - light}</button>
+      </div>
     </header>
-    <div class="style-list">
+    <ul class="looks">
       {styles.map((s) => (
-        <article class="style-row">
-          <div class="style-meta">
-            <h2><a href={`/styles/${s.id}`}>{s.name}</a></h2>
-            <p class="muted">{s.font.display} with {s.font.text}. {s.dark ? 'Dark' : 'Light'}, {s.mood.join(', ')}.</p>
-            <ul class="chips" aria-label={`${s.name} colours`}>
-              {[s.color.bg, s.color.surface, s.color.ink, s.color.accent].map((c) => <li style={`--c:${c}`}><span class="visually-hidden">{c}</span></li>)}
-            </ul>
-          </div>
-          <div class="style-mounts">
-            <Mount pattern="title" style={s.id} label={false} />
-            <Mount pattern="big-number" style={s.id} label={false} />
-            <Mount pattern="three-pillars" style={s.id} label={false} />
-          </div>
-        </article>
+        <li data-tone={s.dark ? 'dark' : 'light'}>
+          <a class="look" href={`/styles/${s.id}`}>
+            <span class="hand" aria-hidden="true">
+              {HAND.map((p) => <span class="card"><span class="screen" data-screen set:html={slideHTML(p, s.id)} /></span>)}
+            </span>
+            <span class="look-name">{s.name}</span>
+            <span class="look-meta">{s.font.display}{s.font.display === s.font.text ? '' : ` and ${s.font.text}`}. {s.dark ? 'Dark' : 'Light'}, {s.mood.slice(0, 3).join(', ')}.</span>
+            <span class="chips">{[s.color.bg, s.color.surface, s.color.ink, s.color.accent].map((c) => <i style={`--c:${c}`} />)}</span>
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
   </div>
 </Base>
 <script>
-  import { playOnHover, scale } from '../../client/stage.ts'
+  import { scale } from '../../client/stage.ts'
   scale()
-  playOnHover()
+  const items = [...document.querySelectorAll<HTMLElement>('li[data-tone]')]
+  document.querySelectorAll<HTMLButtonElement>('button[data-tone]').forEach((b) => b.addEventListener('click', () => {
+    for (const li of items) li.hidden = !!b.dataset.tone && li.dataset.tone !== b.dataset.tone
+    document.querySelectorAll('button[data-tone]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+  }))
 </script>
 <style>
   .page { padding-block: 2.5rem 5rem; display: grid; gap: 2.5rem; }
-  .page-head { display: grid; gap: .8rem; }
-  .style-list { display: grid; gap: 2.5rem; }
-  .style-row { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 3fr); gap: 1.5rem 2.5rem; align-items: center; padding-bottom: 2.5rem; border-bottom: 1px solid var(--line); }
-  .style-meta { display: grid; gap: .6rem; }
-  .style-meta h2 { font-size: var(--step-2); }
-  .style-meta h2 a { text-decoration: none; }
-  .chips { display: flex; gap: .35rem; list-style: none; padding: 0; margin: 0; }
-  .chips li { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--line); }
-  .style-mounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-  @media (max-width: 860px) { .style-row { grid-template-columns: 1fr; } .style-mounts { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
+  .page-head { display: grid; gap: 1rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .filters button { border: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: .95rem; padding: .4rem .9rem; border-radius: 999px; cursor: pointer; }
+  .filters button[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .looks { list-style: none; margin: 0; padding: 0; display: grid; gap: 3rem 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+  .looks li[hidden] { display: none; }
+  .look { display: grid; gap: .45rem; text-decoration: none; }
+  .hand { position: relative; display: block; aspect-ratio: 16 / 9.4; margin-bottom: .4rem; }
+  .card { position: absolute; left: 13%; right: 13%; top: 7%; border-radius: 4px; box-shadow: 0 18px 30px -18px rgb(0 0 0 / .75), 0 0 0 1px rgb(255 255 255 / .06); transition: transform .45s var(--ease); }
+  .card .screen { display: block; border-radius: 4px; }
+  .card:nth-child(1) { transform: rotate(-8deg) translate(-9%, 3%); }
+  .card:nth-child(2) { transform: rotate(7deg) translate(9%, 2%); }
+  .look:hover .card:nth-child(1), .look:focus-visible .card:nth-child(1) { transform: rotate(-12deg) translate(-17%, 5%); }
+  .look:hover .card:nth-child(2), .look:focus-visible .card:nth-child(2) { transform: rotate(11deg) translate(17%, 4%); }
+  .look:hover .card:nth-child(3), .look:focus-visible .card:nth-child(3) { transform: translateY(-4%); }
+  .look-name { font-size: var(--step-2); font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; }
+  .look:hover .look-name { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .2em; }
+  .look-meta { color: var(--muted); font-size: .95rem; }
+  .chips { display: flex; gap: .3rem; }
+  .chips i { width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--line); }
 </style>
