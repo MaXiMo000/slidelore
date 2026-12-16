@@ -20,13 +20,14 @@ Slidelore turns what each slide must say into a proven, designed layout and writ
 
 ## Layout guide
 
-- Openers: `title`, `agenda`, `section-break`, `schedule`
-- Numbers: `big-number` (one hero metric, use once or twice per deck), `stat-trio`, `kpi-grid`, `before-after`, `growth-chart`, `line-trend`, `ranking`, `funnel`, `donut-share`
-- Structure: `three-pillars`, `two-options`, `pros-cons`, `grid-2x2`, `process-steps`, `cycle`, `timeline`, `roadmap`, `matrix`, `pyramid`, `venn`
-- People: `quote`, `testimonial-trio`, `team`
-- Product: `feature-hero`, `comparison-table`, `pricing`, `code-snippet`
-- Story: `problem`, `market-size`, `the-ask`
-- Teaching: `key-idea`, `definition`, `question`, `faq`, `recap`
-- Closers: `call-to-action`, `thank-you`
+- Openers: `title`, `agenda`, `objectives`, `section-break`, `schedule`, `countdown`, `break`
+- Numbers: `big-number` (one hero metric, use once or twice per deck), `stat-trio`, `kpi-grid`, `before-after`, `growth-chart`, `line-trend`, `ranking`, `funnel`, `donut-share`, `data-table` (any small table), `waterfall` (what moved a total), `stacked-bars`, `progress-goal`, `dot-share` ("1 in 4"), `equation` (price × customers = revenue)
+- Structure: `three-pillars`, `two-options`, `pros-cons`, `grid-2x2`, `process-steps`, `cycle`, `timeline`, `roadmap`, `matrix`, `pyramid`, `venn`, `swot`, `hub-spoke`, `cause-effect`, `decision-tree`, `journey`
+- People: `quote`, `testimonial-trio`, `team`, `about-me` (speaker intro), `spotlight` (shout-out), `org-chart`, `logo-wall` (customers, sponsors)
+- Product: `feature-hero`, `feature-grid`, `comparison-table`, `pricing`, `code-snippet`, `changelog`, `tech-stack`, `persona`
+- Story: `problem`, `solution`, `market-size`, `case-study`, `the-ask`
+- Teaching: `key-idea`, `definition`, `glossary`, `question`, `quiz` (answer revealed on click), `faq`, `recap`, `activity`, `myth-fact`, `instructions`, `do-dont`
+- Work updates: `status-report` (on track / at risk / off track), `okrs`, `kanban` (done, doing, next), `risks`, `decision` (recommendation first), `gantt`, `checklist`, `next-steps` (owners and dates)
+- Closers: `contact`, `call-to-action`, `thank-you`
 
-A pitch usually runs: title → problem → feature-hero or key-idea → process-steps → growth-chart or kpi-grid → market-size → comparison-table → testimonial-trio or team → the-ask → thank-you. A lesson: title → question → definition → process-steps or cycle → key-idea → faq → recap.
+A pitch usually runs: title → problem → solution → process-steps → growth-chart or kpi-grid → market-size → case-study or testimonial-trio → team → the-ask → contact. A lesson: title → objectives → question → glossary → process-steps or cycle → activity → quiz → recap. A team update: title → status-report → kpi-grid → kanban → risks → decision → next-steps.

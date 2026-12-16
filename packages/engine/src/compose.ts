@@ -8,7 +8,7 @@ import { build, type Pattern, type Spec, type Style } from './spec.ts'
 /** One slide request: a pattern id and content shaped like that pattern's samples. */
 export type SlideInput = { pattern: string; content?: Record<string, unknown>; notes?: string }
 
-export const LIMITS = { slides: 60, text: 400, items: 12 }
+export const LIMITS = { slides: 100, text: 400, items: 12 }
 
 /** Coerces untrusted content into the exact shape of a pattern's sample, with length limits. */
 export function normalize(sample: unknown, value: unknown): unknown {

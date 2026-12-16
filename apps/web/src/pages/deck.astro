@@ -44,6 +44,7 @@ import Base from '../layouts/Base.astro'
       const li = document.createElement('li')
       li.innerHTML = `<div class="mount"><div class="screen" data-screen>${renderHTML(spec)}</div><span class="mount-label"><span>${i + 1}</span><span></span></span></div>`
       li.querySelector('.mount-label span:last-child')!.textContent = patternById(d.slides[i].pattern)?.name ?? ''
+      if (spec.notes) li.append(Object.assign(document.createElement('p'), { className: 'notes', textContent: spec.notes }))
       return li
     }))
     scale(list)
@@ -52,6 +53,10 @@ import Base from '../layouts/Base.astro'
     action(document.querySelector('[data-html]')!, status, async () => { await downloadHTML(d.specs, d.title, d.style); return 'Downloaded. Open it in a browser and press the right arrow to present.' })
     action(document.querySelector('[data-copy]')!, status, async () => { await navigator.clipboard.writeText(location.href); return 'Link copied.' })
     action(document.querySelector('[data-present]')!, status, async () => present(d.specs, d.title))
+    // Links handed out by assistants: ?download=pptx starts the download, ?present=1 opens the presentation.
+    const params = new URLSearchParams(location.search)
+    if (params.get('download') === 'pptx') document.querySelector<HTMLButtonElement>('[data-pptx]')!.click()
+    else if (params.get('present') === '1') status.textContent = 'Press Present to start the slideshow.'
   }
 
   load().catch((e: Error) => {
@@ -66,4 +71,5 @@ import Base from '../layouts/Base.astro'
   .v-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
   .v-actions[hidden] { display: none; }
   .slides { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 1.2rem; }
+  .slides :global(.notes) { margin: .7rem .2rem 0; font-size: .9rem; line-height: 1.5; color: var(--muted); white-space: pre-line; }
 </style>

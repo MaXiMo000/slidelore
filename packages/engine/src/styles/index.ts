@@ -123,6 +123,102 @@ export const styles: Style[] = [
     font: { display: 'Unbounded', displayWeight: 700, displayLineHeight: 1.05, displayTracking: -2, text: 'Space Grotesk' },
     margin: 112, radius: 22, motion: { effect: 'wipe', duration: 450, stagger: 80 },
   }),
+  style({
+    id: 'hyperlegible', name: 'Hyperlegible', dark: false, mood: ['accessible', 'clear', 'clean', 'readable'],
+    color: { bg: '#FFFFFF', surface: '#EEF1F6', ink: '#0B0F19', muted: '#4A5163', accent: '#1747D6', line: '#C9D0DC' },
+    font: { display: 'Atkinson Hyperlegible Next', displayWeight: 700, displayLineHeight: 1.1, displayTracking: -1, text: 'Atkinson Hyperlegible Next' },
+    margin: 112, radius: 12, motion: { effect: 'fade', duration: 450, stagger: 90 },
+  }),
+  style({
+    id: 'playground', name: 'Playground', dark: false, mood: ['playful', 'kids', 'friendly', 'school'],
+    color: { bg: '#FFF3C4', surface: '#FCE5A0', ink: '#1F1A3D', muted: '#5A5470', accent: '#FF4F6D', line: '#EBCF7E' },
+    font: { display: 'Fredoka', displayWeight: 600, displayLineHeight: 1.05, displayTracking: -1, text: 'Nunito' },
+    margin: 112, radius: 32, motion: { effect: 'rise', duration: 600, stagger: 110 },
+  }),
+  style({
+    id: 'boardroom', name: 'Boardroom', dark: false, mood: ['corporate', 'formal', 'consulting', 'serious'],
+    color: { bg: '#FFFFFF', surface: '#F1F4F8', ink: '#0A1F3D', muted: '#4D5B70', accent: '#00807A', line: '#D5DCE5' },
+    font: { display: 'Libre Baskerville', displayWeight: 700, displayLineHeight: 1.18, displayTracking: -1, text: 'Source Sans 3' },
+    margin: 120, radius: 0, motion: { effect: 'fade', duration: 450, stagger: 80 },
+  }),
+  style({
+    id: 'poster', name: 'Poster', dark: true, mood: ['loud', 'bold', 'event', 'sport'],
+    color: { bg: '#151312', surface: '#221F1D', ink: '#F7F2EA', muted: '#A8A098', accent: '#FF4D1F', line: '#3B3633' },
+    font: { display: 'Anton', displayWeight: 400, displayLineHeight: 1.02, displayTracking: 0, displayUpper: true, text: 'Archivo' },
+    margin: 112, radius: 0, motion: { effect: 'wipe', duration: 420, stagger: 70 },
+  }),
+  style({
+    id: 'seventies', name: 'Seventies', dark: false, mood: ['retro', 'warm', 'friendly', 'creative'],
+    color: { bg: '#F4E6C9', surface: '#EAD5AC', ink: '#3A2317', muted: '#6E5443', accent: '#D9541E', line: '#D9BF8E' },
+    font: { display: 'Young Serif', displayWeight: 400, displayLineHeight: 1.06, displayTracking: -1, text: 'Work Sans' },
+    margin: 120, radius: 24, motion: { effect: 'rise', duration: 650, stagger: 120 },
+  }),
+  style({
+    id: 'bauhaus', name: 'Bauhaus', dark: false, mood: ['geometric', 'design', 'bold', 'creative'],
+    color: { bg: '#F2EBDD', surface: '#E6DCC7', ink: '#161616', muted: '#555048', accent: '#E23B26', line: '#CFC3AA' },
+    font: { display: 'Jost', displayWeight: 700, displayLineHeight: 0.98, displayTracking: -2, text: 'Jost' },
+    margin: 112, radius: 0, motion: { effect: 'wipe', duration: 500, stagger: 90 },
+  }),
+  style({
+    id: 'velvet', name: 'Velvet', dark: true, mood: ['elegant', 'dark', 'luxury', 'romantic'],
+    color: { bg: '#1C1026', surface: '#2A1938', ink: '#F6EEF7', muted: '#B7A6BE', accent: '#F08BB0', line: '#43305A' },
+    font: { display: 'Cormorant Garamond', displayWeight: 600, displayLineHeight: 1.0, displayTracking: -1, text: 'DM Sans' },
+    margin: 136, radius: 0, motion: { effect: 'fade', duration: 900, stagger: 150 },
+  }),
+  style({
+    id: 'mint', name: 'Mint', dark: false, mood: ['fresh', 'health', 'calm', 'friendly'],
+    color: { bg: '#EAF7F1', surface: '#D3EEE2', ink: '#0D2E26', muted: '#456A5E', accent: '#00A37A', line: '#B5DCCB' },
+    font: { display: 'Lexend', displayWeight: 600, displayLineHeight: 1.05, displayTracking: -2, text: 'Lexend' },
+    margin: 120, radius: 20, motion: { effect: 'rise', duration: 600, stagger: 100 },
+  }),
+  style({
+    id: 'candy', name: 'Candy', dark: false, mood: ['playful', 'pop', 'fun', 'creator'],
+    color: { bg: '#FFE4EF', surface: '#FFD0E3', ink: '#2E0D2C', muted: '#6E4766', accent: '#7B2FF7', line: '#F3B5CF' },
+    font: { display: 'Rubik', displayWeight: 800, displayLineHeight: 0.98, displayTracking: -2, text: 'Rubik' },
+    margin: 112, radius: 28, motion: { effect: 'rise', duration: 550, stagger: 100 },
+  }),
+  style({
+    id: 'notebook', name: 'Notebook', dark: false, mood: ['handwritten', 'school', 'friendly', 'teaching'],
+    color: { bg: '#FBF9F1', surface: '#F0ECDC', ink: '#1E3A8A', muted: '#4F5D80', accent: '#E0462F', line: '#D9D3BE' },
+    font: { display: 'Kalam', displayWeight: 700, displayLineHeight: 1.12, displayTracking: 0, text: 'Nunito' },
+    margin: 120, radius: 8, motion: { effect: 'fade', duration: 600, stagger: 120 },
+  }),
+  style({
+    id: 'ultraviolet', name: 'Ultraviolet', dark: true, mood: ['tech', 'modern', 'startup', 'dark'],
+    color: { bg: '#0E0B1C', surface: '#191430', ink: '#F1EEFF', muted: '#A49DC6', accent: '#9B7BFF', line: '#2C2550' },
+    font: { display: 'Outfit', displayWeight: 700, displayLineHeight: 1.0, displayTracking: -2.5, text: 'Outfit' },
+    margin: 120, radius: 18, motion: { effect: 'rise', duration: 600, stagger: 100 },
+  }),
+  style({
+    id: 'magazine', name: 'Magazine', dark: false, mood: ['editorial', 'fashion', 'elegant', 'bold'],
+    color: { bg: '#FFFFFF', surface: '#F2EFEA', ink: '#0D0D0D', muted: '#5E5A55', accent: '#E4002B', line: '#DCD7D0' },
+    font: { display: 'Libre Bodoni', displayWeight: 700, displayLineHeight: 1.0, displayTracking: -2, text: 'Libre Franklin' },
+    margin: 128, radius: 0, motion: { effect: 'fade', duration: 700, stagger: 130 },
+  }),
+  style({
+    id: 'sunrise', name: 'Sunrise', dark: false, mood: ['warm', 'optimistic', 'startup', 'friendly'],
+    color: { bg: '#FFF5E8', surface: '#FFE6C7', ink: '#2B1A0A', muted: '#6F5640', accent: '#FF7A00', line: '#F2D3A6' },
+    font: { display: 'Plus Jakarta Sans', displayWeight: 800, displayLineHeight: 1.0, displayTracking: -2.5, text: 'Plus Jakarta Sans' },
+    margin: 120, radius: 22, motion: { effect: 'rise', duration: 600, stagger: 110 },
+  }),
+  style({
+    id: 'clinic', name: 'Clinic', dark: false, mood: ['calm', 'health', 'trustworthy', 'clean'],
+    color: { bg: '#F4F9FB', surface: '#E2F0F5', ink: '#0A2A38', muted: '#4B6673', accent: '#0A84A8', line: '#C3DCE6' },
+    font: { display: 'Figtree', displayWeight: 700, displayLineHeight: 1.05, displayTracking: -1.5, text: 'Figtree' },
+    margin: 120, radius: 14, motion: { effect: 'fade', duration: 500, stagger: 90 },
+  }),
+  style({
+    id: 'print', name: 'Print', dark: false, mood: ['academic', 'print', 'formal', 'minimal'],
+    color: { bg: '#FFFFFF', surface: '#F1F1F1', ink: '#000000', muted: '#4D4D4D', accent: '#2B4C7E', line: '#CCCCCC' },
+    font: { display: 'Source Serif 4', displayWeight: 700, displayLineHeight: 1.08, displayTracking: -1, text: 'Source Serif 4' },
+    margin: 128, radius: 0, motion: { effect: 'fade', duration: 400, stagger: 60 },
+  }),
+  style({
+    id: 'cinema', name: 'Cinema', dark: true, mood: ['dramatic', 'dark', 'bold', 'event'],
+    color: { bg: '#000000', surface: '#141414', ink: '#FFFFFF', muted: '#A3A3A3', accent: '#FFD23F', line: '#2E2E2E' },
+    font: { display: 'Oswald', displayWeight: 700, displayLineHeight: 1.02, displayTracking: 0, displayUpper: true, text: 'Archivo' },
+    margin: 120, radius: 0, motion: { effect: 'wipe', duration: 450, stagger: 80 },
+  }),
 ]
 
 export const styleById = (id: string): Style | undefined => styles.find((s) => s.id === id)

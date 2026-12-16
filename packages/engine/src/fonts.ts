@@ -10,7 +10,7 @@ const face = (family: string, weight: number, italic = false): FontFace => ({
 })
 
 /** Weights each family offers among the ones the engine asks for (some display faces ship one weight). */
-const ONLY_400 = new Set(['Instrument Serif', 'DM Serif Display'])
+const ONLY_400 = new Set(['Instrument Serif', 'DM Serif Display', 'Anton', 'Young Serif'])
 
 /** The nearest weight a family actually has (single-weight faces render every weight as 400). */
 export const weightFor = (family: string, weight: number) => (ONLY_400.has(family) ? 400 : weight)

@@ -16,6 +16,11 @@ name = "LIMITER"
 namespace_id = "1001"
 simple = { limit = 120, period = 60 }
 
+# Counts of tools, layouts and looks used (no content, no personal data).
+[[analytics_engine_datasets]]
+binding = "USAGE"
+dataset = "slidelore_usage"
+
 [observability]
 enabled = true
 

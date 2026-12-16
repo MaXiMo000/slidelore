@@ -13,6 +13,7 @@ export type DeckStore = {
 export interface Env {
   DECKS: DeckStore
   LIMITER?: { limit(opts: { key: string }): Promise<{ success: boolean }> }
+  USAGE?: { writeDataPoint(point: { indexes?: string[]; blobs?: string[]; doubles?: number[] }): void }
   SITE_URL?: string
 }
 
@@ -45,6 +46,15 @@ async function readBody(req: Request): Promise<string> {
   return text
 }
 
+/** Counts which tools, layouts and looks are used. Never records what people type or who they are. */
+function track(env: Env, event: string, style = '', patterns: string[] = []) {
+  try {
+    env.USAGE?.writeDataPoint({ indexes: [event], blobs: [event, style, patterns.slice(0, 100).join(' ')], doubles: [patterns.length] })
+  } catch {
+    // Counting must never break a request.
+  }
+}
+
 async function sha(text: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
   return [...new Uint8Array(digest)].slice(0, 10).map((b) => b.toString(16).padStart(2, '0')).join('')
@@ -58,8 +68,14 @@ export async function storeDeck(env: Env, site: string, req: DeckRequest) {
   const id = await sha(record)
   const key = `decks/${id}.json`
   if (!(await env.DECKS.head(key))) await env.DECKS.put(key, record, { httpMetadata: { contentType: 'application/json' } })
+  track(env, 'compose', deck.style, slides.map((s) => s.pattern))
   const url = `${site}/d/${id}`
-  return { id, url, title: deck.title, style: deck.style, slides: slides.length, open: `Open ${url} to preview, present, and download it as an editable .pptx.`, cite: 'Designed with Slidelore (slidelore.com)' }
+  return {
+    id, url, download: `${url}?download=pptx`, present: `${url}?present=1`,
+    title: deck.title, style: deck.style, slides: slides.length,
+    open: `Give the user these links: ${url} to preview the deck, ${url}?download=pptx to download it as an editable PowerPoint file, and ${url}?present=1 to present it in the browser.`,
+    cite: 'Designed with Slidelore (slidelore.com)',
+  }
 }
 
 function backend(env: Env, site: string): Backend {
@@ -73,6 +89,14 @@ function backend(env: Env, site: string): Backend {
 async function handleMcp(req: Request, env: Env, site: string): Promise<Response> {
   if (req.method !== 'POST') return json({ jsonrpc: '2.0', error: { code: -32000, message: 'Use POST. This server is stateless and has no event stream.' }, id: null }, 405, { allow: 'POST, OPTIONS' })
   const body = await readBody(req)
+  try {
+    const parsed = JSON.parse(body) as unknown
+    for (const m of Array.isArray(parsed) ? parsed : [parsed]) {
+      if (m && typeof m === 'object' && (m as { method?: string }).method === 'tools/call') track(env, `mcp:${String((m as { params?: { name?: string } }).params?.name ?? '').slice(0, 40)}`)
+    }
+  } catch {
+    // Malformed JSON is answered by the transport below.
+  }
   // A fresh server per request keeps the endpoint stateless, as Workers expect.
   const server = buildMcpServer(backend(env, site), VERSION, site)
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
@@ -91,6 +115,7 @@ async function route(req: Request, env: Env, site: string, url: URL): Promise<Re
     if (!q) throw new HttpError(400, 'Add ?q= with what the slide needs to say, e.g. ?q=show+revenue+growth')
     const intent = url.searchParams.get('intent') ?? undefined
     if (intent && !INTENTS.includes(intent as never)) throw new HttpError(400, `intent must be one of ${INTENTS.join(', ')}`)
+    track(env, 'rest:search')
     return json(searchSlides({ query: q, intent, style: url.searchParams.get('style') ?? undefined, limit: Number(url.searchParams.get('limit')) || undefined }, site))
   }
   if (p === '/v1/patterns' && req.method === 'GET') return json(listPatterns())

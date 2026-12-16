@@ -26,12 +26,11 @@ export const mix = (hex: string, target: string, t: number) => {
 }
 
 /**
- * Nudges a colour darker (on light backgrounds) or lighter (on dark ones) until it reaches
- * `ratio` against every background, keeping its hue as much as possible.
+ * Nudges a colour toward black or white, whichever contrasts more with the first background,
+ * until it reaches `ratio` against every background, keeping its hue as much as possible.
  */
 export function readable(color: string, backgrounds: string[], ratio = 4.5): string {
-  const dark = luminance(backgrounds[0]) < 0.25
-  const target = dark ? '#FFFFFF' : '#000000'
+  const target = contrast('#FFFFFF', backgrounds[0]) >= contrast('#000000', backgrounds[0]) ? '#FFFFFF' : '#000000'
   for (let t = 0; t <= 1; t += 0.02) {
     const c = mix(color, target, t)
     if (backgrounds.every((bg) => contrast(c, bg) >= ratio)) return c

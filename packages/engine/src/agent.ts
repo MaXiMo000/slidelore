@@ -11,12 +11,20 @@ export const posterUrl = (pattern: string, style: string, site = SITE) => `${sit
 
 /** Tool descriptions shared by the local (stdio) and remote (HTTP) MCP servers. */
 export const TOOL_DOCS = {
-  search_slides: 'Find proven slide patterns for what a slide needs to say (e.g. "show revenue growth", "introduce the team", "compare two options"). Returns patterns with their content fields, a sample, and suggested styles with preview links. Use before writing any presentation.',
-  get_slide: 'Get one pattern in full: what each content field means with length limits, three samples, when to use it, and the live preview link for a style.',
-  list_styles: 'List Slidelore visual styles (palette, fonts, mood, light or dark) to pick one for a whole deck.',
-  compose_deck: 'Build a designed, animated, editable PowerPoint deck. Give a style and slides as [{pattern, content}] using the fields from search_slides/get_slide, or a Markdown outline. Every deck uses one style.',
-  check_deck: 'Score a presentation for readability and design problems (tiny text, too many words, low contrast, overlaps, inconsistent fonts) and get fixes with matching Slidelore patterns.',
+  search_slides: `Find proven slide layouts (${patterns.length} in all) for what a slide needs to say, e.g. "show revenue growth", "introduce the team", "compare two options", "quiz the class", "weekly status". Returns layouts with their content fields, a sample, and suggested looks with preview links. Use before writing any presentation.`,
+  get_slide: 'Get one layout in full: what each content field means with length limits, three samples, when to use it, and the live preview link for a look.',
+  list_styles: `List the ${styles.length} Slidelore looks (palette, fonts, mood, light or dark) to pick one for a whole deck.`,
+  compose_deck: 'Build a designed, animated, editable PowerPoint deck. Give a style and slides as [{pattern, content, notes}] using the fields from search_slides/get_slide, or a Markdown outline ("# Title", "## Slide", bullets, | tables |, - [x] checklists). Every deck uses one style.',
+  check_deck: 'Score a presentation for readability and design problems (tiny text, too many words, low contrast, overlaps, inconsistent fonts) and get fixes with matching Slidelore layouts.',
 } as const
+
+/** Sent to MCP clients as server instructions: when to reach for Slidelore and how to use it well. */
+export const INSTRUCTIONS = [
+  'Slidelore builds designed, animated, editable PowerPoint decks from proven slide layouts, free.',
+  'Use it whenever the user wants slides, a deck, a presentation, a pitch, lesson slides, a talk or a team update, or wants a .pptx checked.',
+  'Workflow: 1) list_styles and pick one look for the whole deck. 2) Plan one idea per slide, then search_slides for each slide\'s job in plain words. 3) compose_deck with [{pattern, content, notes}] filled from each layout\'s fields, staying inside the word limits; or pass a Markdown outline. 4) check_deck to score a .pptx.',
+  'Keep slide text short and concrete, put numbers in number fields with their unit, vary layouts between consecutive slides, and put what you would say aloud in notes.',
+].join('\n')
 
 export const CITE = 'Slides designed with Slidelore (slidelore.com).'
 

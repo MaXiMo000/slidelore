@@ -73,7 +73,8 @@ describe('REST API', () => {
 
 describe('remote MCP server', () => {
   it('serves the five tools to a real MCP client and composes decks as links', async () => {
-    const e = env()
+    const points: { indexes?: string[]; blobs?: string[] }[] = []
+    const e = env({ USAGE: { writeDataPoint: (p) => { points.push(p) } } })
     const client = new Client({ name: 'test', version: '1.0.0' })
     const transport = new StreamableHTTPClientTransport(new URL('https://api.test/mcp'), { fetch: (url, init) => worker.fetch(new Request(url, init), e) })
     await client.connect(transport)
@@ -84,6 +85,15 @@ describe('remote MCP server', () => {
     const r: any = await client.callTool({ name: 'compose_deck', arguments: { style: 'riso', slides: [{ pattern: 'title' }, { pattern: 'quote' }] } })
     const out = JSON.parse(r.content[0].text)
     assert.match(out.url, /^https:\/\/slidelore\.test\/d\/[a-f0-9]{20}$/)
+    assert.equal(out.download, `${out.url}?download=pptx`)
+    assert.deepEqual(r.structuredContent, out)
+    assert.ok(client.getInstructions()?.includes('compose_deck'))
+    const { prompts } = await client.listPrompts()
+    assert.deepEqual(prompts.map((p) => p.name).sort(), ['improve_deck', 'lesson_slides', 'pitch_deck', 'team_update'])
+    const pitch = await client.getPrompt({ name: 'pitch_deck', arguments: { about: 'a meal planner' } })
+    assert.match((pitch.messages[0].content as { text: string }).text, /a meal planner/)
+    assert.deepEqual(points.map((p) => p.indexes?.[0]), ['mcp:compose_deck', 'compose'])
+    assert.equal(points[1].blobs?.[2], 'title quote')
     const check: any = await client.callTool({ name: 'check_deck', arguments: {} })
     assert.match(JSON.parse(check.content[0].text).url, /\/check$/)
     await client.close()

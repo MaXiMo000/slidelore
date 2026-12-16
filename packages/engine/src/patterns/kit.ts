@@ -1,3 +1,4 @@
+import { bestOn, mix, readable } from '../color.ts'
 import { W, type Anim, type Box, type ChartEl, type Element, type EllipseEl, type LineEl, type RectEl, type Style, type TextEl, type TextStyle } from '../spec.ts'
 
 /** Build step using the style's default effect; `order` staggers elements within a step. */
@@ -63,3 +64,34 @@ export function columns(s: Style, n: number, gap = 64): { x: number; w: number }
 
 /** Two-letter initials for avatar circles. */
 export const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('')
+
+/** A vertical rule (connector or divider), drawn as a thin rectangle. */
+export const vline = (id: string, role: string, x: number, y: number, h: number, color: string, width: number, anim?: Anim): RectEl =>
+  rect(id, role, { x: x - width / 2, y, w: width, h }, { fill: color }, anim)
+
+const STATUS = { good: '#1E9E5A', risk: '#C98A00', bad: '#D64545' } as const
+export type Status = keyof typeof STATUS
+
+/** Green, amber or red, adjusted per style to pass contrast. Always shown with a word, never colour alone. */
+export const statusColor = (s: Style, k: Status) => readable(STATUS[k], [s.color.bg, s.color.surface])
+
+/** Reads a status from free text ("on track", "amber", "blocked", "high"...). */
+export function statusOf(text: string): Status {
+  const t = text.toLowerCase()
+  if (/off|red|block|late|behind|high|fail|stuck|critical/.test(t)) return 'bad'
+  if (/risk|amber|yellow|watch|medium|slip|delay/.test(t)) return 'risk'
+  return 'good'
+}
+
+/** Accent fill at a given strength over the background, with the text colour that reads on it. */
+export function tint(s: Style, strength: number): { fill: string; opacity: number; text: string } {
+  const shown = mix(s.color.bg, s.color.accent, strength)
+  return { fill: s.color.accent, opacity: strength, text: readable(bestOn(shown, s.color.bg, s.color.ink, s.color.onAccent), [shown]) }
+}
+
+/** Sentence-case first letter (for status words and labels typed in lower case). */
+export const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+
+/** Body text that must stay readable when projected: never shrinks below 16 pt. */
+export const prose = (id: string, role: string, box: Box, text: string, s: Style, size: number, extra: Partial<TextStyle> = {}, anim?: Anim) =>
+  body(id, role, box, text, s, size, { fit: { min: 32 }, ...extra }, anim)

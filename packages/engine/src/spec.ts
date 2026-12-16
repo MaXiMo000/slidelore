@@ -69,7 +69,7 @@ export type Style = {
   motion: Motion
 }
 
-export const INTENTS = ['opener', 'numbers', 'structure', 'people', 'product', 'story', 'teaching', 'closer'] as const
+export const INTENTS = ['opener', 'numbers', 'structure', 'people', 'product', 'story', 'teaching', 'work', 'closer'] as const
 export type Intent = (typeof INTENTS)[number]
 
 export type Pattern<C> = {

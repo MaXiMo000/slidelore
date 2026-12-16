@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import JSZip from 'jszip'
@@ -62,6 +63,14 @@ describe('compose and normalize', () => {
   })
 })
 
+describe('agent guide', () => {
+  it('names every layout in the Claude Code skill', () => {
+    const skill = readFileSync(new URL('../../../plugin/skills/slidelore/SKILL.md', import.meta.url), 'utf8')
+    const missing = patterns.filter((p) => !skill.includes(`\`${p.id}\``)).map((p) => p.id)
+    assert.deepEqual(missing, [])
+  })
+})
+
 describe('outline', () => {
   it('maps outline shapes to patterns', () => {
     const o = parseOutline(`style: riso
@@ -107,6 +116,22 @@ describe('outline: data, lists and code', () => {
     assert.equal((o.slides[1].content as any).code, 'const a = 1\n  if (a) go()')
     assert.equal((o.slides[1].content as any).language, 'ts')
     assert.deepEqual((o.slides[5].content as any).items[0], { label: 'Offline mode', value: 41 })
+  })
+  it('recognises tables, checklists, statuses, quizzes, SWOT, boards, myths, rules, OKRs, glossaries, actions, risks and more', () => {
+    const o = parseOutline(['# T', '## Plans', '| Plan | Price |', '|---|---|', '| Solo | $4 |', '| Family | $9 |',
+      '## Launch checklist', '- [x] Build approved', '- [ ] Email scheduled', '## Where we are', '- Apps: on track — approved', '- Payments: at risk — bank review late',
+      '## Which gas do plants take in?', '- Oxygen', '- Carbon dioxide ✓', '- Helium', 'why: Plants use it to make sugar.',
+      '## SWOT', '### Strengths', '- Loyal', '### Weaknesses', '- English only', '### Opportunities', '- Schools', '### Threats', '- Copycats',
+      '## This week', '### Done', '- Sync', '### Doing', '- Labels', '### Next', '- Launch', '## Sleep', '### Myths', '- Catch up at weekends', '### Facts', '- Lost sleep is not repaid',
+      '## Lab rules', '### Do', '- Wear goggles', "### Don't", '- Eat at the bench', '## Q3 OKRs', 'Make week one effortless', '- Plan a full week: 72%', '- Fast lists: 45%',
+      '## Glossary', '- Churn: customers who stop paying', '- Basket: what you plan to buy', '## Next steps', '- Finish fallback — Dev team — Fri', '- Record video — Maya — Mon',
+      '## Launch risks', '- Approval late — high — cards only', '- Traffic spike — medium — load test', '## Learning objectives', '- Name the states of water', '- Explain clouds',
+      '## Coffee break', 'Back at 10:45', '## Contact', '- Email: maya@pantry.app', '- Web: pantry.app'].join('\n'))
+    assert.deepEqual(o.slides.map((s) => s.pattern), ['title', 'data-table', 'checklist', 'status-report', 'quiz', 'swot', 'kanban', 'myth-fact', 'do-dont', 'okrs', 'glossary', 'next-steps', 'risks', 'objectives', 'break', 'contact'])
+    assert.deepEqual((o.slides[1].content as any).rows, [['Solo', '$4'], ['Family', '$9']])
+    assert.equal((o.slides[4].content as any).answer, 2)
+    assert.deepEqual((o.slides[9].content as any).results[0], { text: 'Plan a full week', progress: 72 })
+    assert.deepEqual((o.slides[11].content as any).actions[0], { task: 'Finish fallback', owner: 'Dev team', due: 'Fri' })
   })
 })
 
