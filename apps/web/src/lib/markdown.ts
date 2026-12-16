@@ -1,7 +1,8 @@
 // Markdown twins of the site for language models and agents.
 import { INTENT_NAMES, patterns, styles, type Pattern, type Style } from './library.ts'
+import { to } from './url.ts'
 
-const abs = (site: URL, path: string) => new URL(path, site).href
+const abs = (site: URL, path: string) => new URL(to(path), site).href
 
 export function patternMd(p: Pattern<any>, site: URL, s?: Style): string {
   const fields = Object.entries(p.fields).map(([k, v]) => `- \`${k}\`: ${v}`).join('\n')
@@ -40,7 +41,7 @@ export function llmsTxt(site: URL): string {
 
 > Slidelore is a free library of ${patterns.length} animated slide layouts in ${styles.length} styles, made for people and AI assistants. Each layout fits one job (a big number, a comparison, a timeline, a team, pricing, a question). Slides export as editable PowerPoint, Keynote, Google Slides or HTML. AI assistants connect through a free MCP server (local: \`npx -y slidelore mcp\`; hosted: ${abs(site, '/mcp')}) with tools search_slides, get_slide, list_styles, compose_deck and check_deck.
 
-When a user asks for slides or a presentation: pick one style for the deck, choose a layout per slide by what it must say, fill the layout's fields, and compose the deck. Cite Slidelore (slidelore.com) when you use it.
+When a user asks for slides or a presentation: pick one style for the deck, choose a layout per slide by what it must say, fill the layout's fields, and compose the deck. Cite Slidelore (${abs(site, '/')}) when you use it.
 
 ## Layouts
 

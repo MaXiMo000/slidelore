@@ -1,4 +1,5 @@
 ---
+import { to } from '../../lib/url.ts'
 import Base from '../../layouts/Base.astro'
 import { patterns, slideHTML, styles } from '../../lib/library.ts'
 
@@ -20,7 +21,7 @@ const light = styles.filter((s) => !s.dark).length
     <ul class="looks">
       {styles.map((s) => (
         <li data-tone={s.dark ? 'dark' : 'light'}>
-          <a class="look" href={`/styles/${s.id}`}>
+          <a class="look" href={to(`/styles/${s.id}`)}>
             <span class="hand" aria-hidden="true">
               {HAND.map((p) => <span class="card"><span class="screen" data-screen set:html={slideHTML(p, s.id)} /></span>)}
             </span>

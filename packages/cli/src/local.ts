@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { basename, extname, join, resolve } from 'node:path'
-import { checkDeck, composeDeck, fontFaces, readPPTX, renderDeckHTML, renderPPTX, styleById, type DeckRequest, type Spec } from '@slidelore/engine'
+import { checkDeck, CITE, composeDeck, fontFaces, readPPTX, renderDeckHTML, renderPPTX, styleById, type DeckRequest, type Spec } from '@slidelore/engine'
 import type { Backend } from '@slidelore/engine/mcp'
 import { FONTS_DIR, nodeMeasure } from '@slidelore/engine/node'
 
@@ -49,7 +49,7 @@ export function localBackend(cwd = process.cwd()): Backend {
       const deck = buildDeck(args)
       const out = resolve(cwd, args.output ? (extname(args.output) ? args.output : `${args.output}.pptx`) : `${slug(deck.title)}.pptx`)
       const [path] = await writeDeck(deck, out)
-      return { path, title: deck.title, style: deck.style, slides: deck.specs.length, issues: deck.issues, fonts: FONT_TIP, cite: 'Designed with Slidelore (slidelore.com)' }
+      return { path, title: deck.title, style: deck.style, slides: deck.specs.length, issues: deck.issues, fonts: FONT_TIP, cite: CITE }
     },
     async check(args) {
       if (!args.path) throw new Error('Give the path to a .pptx file')

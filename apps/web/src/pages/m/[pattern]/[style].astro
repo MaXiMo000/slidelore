@@ -1,4 +1,5 @@
 ---
+import { to } from '../../../lib/url.ts'
 import Base from '../../../layouts/Base.astro'
 import Mount from '../../../components/Mount.astro'
 import { INTENT_NAMES, patternById, patterns, slideHTML, styleById, styles } from '../../../lib/library.ts'
@@ -18,13 +19,13 @@ const description = `${p.summary} ${p.whenToUse} Free, editable in PowerPoint, K
 const url = `/m/${p.id}/${s.id}`
 const ld = {
   '@context': 'https://schema.org', '@type': 'CreativeWork', name: `${p.name} slide (${s.name})`, description: p.summary,
-  url: new URL(url, Astro.site).href, image: new URL(`/media/${p.id}/${s.id}.jpg`, Astro.site).href, genre: 'Presentation slide template', isAccessibleForFree: true, license: 'https://creativecommons.org/licenses/by/4.0/',
+  url: new URL(to(url), Astro.site).href, image: new URL(to(`/media/${p.id}/${s.id}.jpg`), Astro.site).href, genre: 'Presentation slide template', isAccessibleForFree: true, license: 'https://opensource.org/license/mit',
   keywords: p.tags.join(', '), creator: { '@type': 'Organization', name: 'Slidelore', url: Astro.site?.href },
 }
 ---
 <Base title={title} description={description} path={url} jsonLd={ld} markdown={`${url}.md`} image={`/media/${p.id}/${s.id}.jpg`}>
   <div class="wrap moment" data-pattern={p.id} data-style={s.id}>
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/library">Library</a> / <a href={`/library?intent=${p.intent}`}>{family}</a> / <span aria-current="page">{p.name}</span></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={to('/library')}>Library</a> / <a href={to(`/library?intent=${p.intent}`)}>{family}</a> / <span aria-current="page">{p.name}</span></nav>
 
     <div class="stage-col">
       <div class="stage">
@@ -46,7 +47,7 @@ const ld = {
         <span class="label" id="look-label">Look: <b data-style-name>{s.name}</b></span>
         <div class="looks" role="group" aria-labelledby="look-label">
           {styles.map((x) => (
-            <a class="look" href={`/m/${p.id}/${x.id}`} data-look={x.id} aria-current={x.id === s.id ? 'true' : undefined} title={x.name} aria-label={x.name}>
+            <a class="look" href={to(`/m/${p.id}/${x.id}`)} data-look={x.id} aria-current={x.id === s.id ? 'true' : undefined} title={x.name} aria-label={x.name}>
               <span style={`--sw-bg:${x.color.bg};--sw-accent:${x.color.accent}`}><i /><i /></span>
             </a>
           ))}
@@ -73,7 +74,7 @@ const ld = {
 
       <details class="panel-block ai-box">
         <summary>Use it with AI</summary>
-        <p class="muted">Paste this into Claude, ChatGPT or any assistant, or connect the <a href="/ai">Slidelore MCP</a> so it can build the file itself.</p>
+        <p class="muted">Paste this into Claude, ChatGPT or any assistant, or connect the <a href={to('/ai')}>Slidelore MCP</a> so it can build the file itself.</p>
         <button class="btn small" type="button" data-copy>Copy instructions</button>
       </details>
     </aside>
@@ -90,7 +91,7 @@ const ld = {
     <section class="more" aria-labelledby="other-looks">
       <h2 id="other-looks">{p.name} in other looks</h2>
       <div class="light-table">{styles.filter((x) => x.id !== s.id).slice(0, 6).map((x) => <Mount pattern={p.id} style={x.id} />)}</div>
-      <p><a href={`/p/${p.id}`}>All {styles.length} looks of {p.name}</a></p>
+      <p><a href={to(`/p/${p.id}`)}>All {styles.length} looks of {p.name}</a></p>
     </section>
 
     {related.length > 0 && (
@@ -107,6 +108,7 @@ const ld = {
   import { buildForm, readForm } from '../../../client/editor.ts'
   import { action, downloadHTML, downloadPPTX, present } from '../../../client/export.ts'
   import { playOnHover, ready, replay, scale, show, specFor } from '../../../client/stage.ts'
+  import { to } from '../../../lib/url.ts'
 
   const root = document.querySelector<HTMLElement>('[data-pattern]')!
   const p = patternById(root.dataset.pattern!)!
@@ -153,7 +155,7 @@ const ld = {
     document.querySelector('[data-style-name]')!.textContent = st.name
     document.querySelector('[data-fonts]')!.textContent = st.font.display === st.font.text ? `Font: ${st.font.text}` : `Fonts: ${st.font.display} and ${st.font.text}`
     document.title = `${p.name} slide, ${st.name} style | Slidelore`
-    history.replaceState(null, '', `/m/${p.id}/${style}`)
+    history.replaceState(null, '', to(`/m/${p.id}/${style}`))
   }))
 
   const strip = document.querySelector<HTMLElement>('.looks')!

@@ -1,4 +1,5 @@
 ---
+import { to } from '../lib/url.ts'
 import Base from '../layouts/Base.astro'
 import Mount from '../components/Mount.astro'
 import Swatches from '../components/Swatches.astro'
@@ -32,8 +33,8 @@ const ld = {
           <input id="say" type="text" maxlength="90" placeholder="We doubled revenue this year" autocomplete="off" />
         </div>
         <div class="hero-actions">
-          <a class="btn primary" href="/library">Find a slide</a>
-          <a class="btn" href="/build">Build a whole deck</a>
+          <a class="btn primary" href={to('/library')}>Find a slide</a>
+          <a class="btn" href={to('/build')}>Build a whole deck</a>
         </div>
       </div>
     </div>
@@ -45,7 +46,7 @@ const ld = {
       </div>
       <figcaption class="console">
         <Swatches name="look" selected={STYLE} legend="Look" />
-        <p class="now-showing"><span>Now showing: <b data-caption>{patternById(REEL[0])!.name}</b></span><a data-open href={`/m/${REEL[0]}/${STYLE}`}>Open this layout</a></p>
+        <p class="now-showing"><span>Now showing: <b data-caption>{patternById(REEL[0])!.name}</b></span><a data-open href={to(`/m/${REEL[0]}/${STYLE}`)}>Open this layout</a></p>
       </figcaption>
     </figure>
 
@@ -70,7 +71,7 @@ const ld = {
         {LOOSE.map(([p, s, tilt]) => <div class="loose" style={`--tilt:${tilt}deg`}><Mount pattern={p} style={s} /></div>)}
       </div>
       <ul class="family-links" aria-label="Browse by family">
-        {FAMILIES.map((f) => <li><a href={`/library?intent=${f.id}`}>{f.name}<span>{f.count}</span></a></li>)}
+        {FAMILIES.map((f) => <li><a href={to(`/library?intent=${f.id}`)}>{f.name}<span>{f.count}</span></a></li>)}
       </ul>
     </div>
   </section>
@@ -91,7 +92,7 @@ const ld = {
       <div class="section-head">
         <h2 id="ai-title">Your AI assistant can use it too</h2>
         <p class="lede">Connect the free MCP server to Claude, ChatGPT, Cursor, VS Code or Codex. Ask for a presentation and add “use slidelore”: your assistant picks a layout for every slide and hands you a designed deck you can still edit.</p>
-        <p><a class="btn" href="/ai">Set up in one minute</a></p>
+        <p><a class="btn" href={to('/ai')}>Set up in one minute</a></p>
       </div>
       <div class="chat" role="img" aria-label="An example chat: someone asks for a six-slide pitch, the assistant uses Slidelore and returns a designed deck.">
         <p class="msg user">Make a 6-slide pitch for our grocery app. use slidelore</p>
@@ -109,7 +110,7 @@ const ld = {
       <div class="section-head">
         <h2 id="doc-title">Already have a deck? Check it.</h2>
         <p class="lede">Drop in a .pptx and get a score with fixes for tiny text, walls of words, weak contrast and slides that fight each other. The file never leaves your device.</p>
-        <p><a class="btn primary" href="/check">Check a deck</a></p>
+        <p><a class="btn primary" href={to('/check')}>Check a deck</a></p>
       </div>
       <div class="scorecard" aria-hidden="true">
         <p class="grade"><b>C</b><span>62 out of 100</span></p>
@@ -126,6 +127,7 @@ const ld = {
 <script>
   import { headlineOf, patternById } from '@slidelore/engine/core'
   import { playOnHover, ready, reducedMotion, scale, show, specFor } from '../client/stage.ts'
+  import { to } from '../lib/url.ts'
 
   const FRAMES = [...document.querySelectorAll<HTMLButtonElement>('[data-slot]')]
   const reel = document.querySelector<HTMLElement>('[data-reel]')!
@@ -156,7 +158,7 @@ const ld = {
       shutter.setAttribute('data-flash', '')
     }
     caption.textContent = patternById(id)!.name
-    open.href = `/m/${id}/${style}`
+    open.href = to(`/m/${id}/${style}`)
     FRAMES.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)))
     reel.scrollTo({ left: frame.offsetLeft - reel.clientWidth / 2 + frame.offsetWidth / 2, behavior: reducedMotion() ? 'auto' : 'smooth' })
   }

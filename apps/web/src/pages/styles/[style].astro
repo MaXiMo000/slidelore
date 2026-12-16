@@ -1,4 +1,5 @@
 ---
+import { to } from '../../lib/url.ts'
 import Base from '../../layouts/Base.astro'
 import Mount from '../../components/Mount.astro'
 import { patterns, styleById, styles } from '../../lib/library.ts'
@@ -12,12 +13,12 @@ const moves = { rise: 'rise into place', wipe: 'wipe in', fade: 'fade in' }[s.mo
 ---
 <Base title={`${s.name} slide style | Slidelore`} description={`${s.name}: ${s.font.display} with ${s.font.text}, ${s.mood.join(', ')}. ${patterns.length} free slide layouts in this look.`} path={`/styles/${s.id}`} image={`/media/title/${s.id}.jpg`}>
   <div class="wrap page">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/styles">Looks</a> / <span aria-current="page">{s.name}</span></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={to('/styles')}>Looks</a> / <span aria-current="page">{s.name}</span></nav>
     <header class="page-head">
       <h1>{s.name}</h1>
       <p class="lede">{s.font.display} for headlines, {s.font.text} for text. {s.dark ? 'A dark' : 'A light'} look that feels {s.mood.join(', ')}. Builds {moves}.</p>
       <dl class="palette">{colors.map(([n, c]) => <div><dt><span style={`--c:${c}`} />{n}</dt><dd>{c}</dd></div>)}</dl>
-      <p><a class="btn primary" href={`/build?style=${s.id}`}>Build a deck in {s.name}</a></p>
+      <p><a class="btn primary" href={to(`/build?style=${s.id}`)}>Build a deck in {s.name}</a></p>
     </header>
     <div class="light-table">{patterns.map((p) => <Mount pattern={p.id} style={s.id} />)}</div>
   </div>

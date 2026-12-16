@@ -1,8 +1,13 @@
 import { defineConfig } from 'astro/config'
 import sitemap from '@astrojs/sitemap'
+import { SITE } from '../../packages/engine/src/site.ts'
+
+// SITE may carry a path (GitHub Pages serves the site under /slidelore); Astro wants it split.
+const home = new URL(SITE)
 
 export default defineConfig({
-  site: process.env.SLIDELORE_URL ?? 'https://slidelore.com',
+  site: home.origin,
+  base: home.pathname,
   integrations: [sitemap()],
   // The dev toolbar overlaps slides in local previews and QA screenshots.
   devToolbar: { enabled: false },

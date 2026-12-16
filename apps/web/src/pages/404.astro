@@ -1,14 +1,15 @@
 ---
+import { to } from '../lib/url.ts'
 import Base from '../layouts/Base.astro'
 import Mount from '../components/Mount.astro'
 ---
 <Base title="Slide not found | Slidelore" description="This page does not exist.">
   <div class="wrap lost">
-    <Mount pattern="question" style="keynote-black" href="/library" label={false} />
+    <Mount pattern="question" style="keynote-black" href={to('/library')} label={false} />
     <div>
       <h1>This slide is missing from the tray</h1>
       <p class="lede">The address may be mistyped, or the page has moved.</p>
-      <p class="actions"><a class="btn primary" href="/library">Browse the library</a> <a class="btn" href="/">Go home</a></p>
+      <p class="actions"><a class="btn primary" href={to('/library')}>Browse the library</a> <a class="btn" href={to('/')}>Go home</a></p>
     </div>
   </div>
 </Base>

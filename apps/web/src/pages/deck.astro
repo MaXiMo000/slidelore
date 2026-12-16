@@ -1,4 +1,5 @@
 ---
+import { to } from '../lib/url.ts'
 import Base from '../layouts/Base.astro'
 ---
 <Base title="A deck made with Slidelore" description="Preview this deck, present it in the browser, or download it as an editable PowerPoint file.">
@@ -15,7 +16,7 @@ import Base from '../layouts/Base.astro'
       <p class="muted" role="status" aria-live="polite" data-status></p>
     </header>
     <ol class="slides" data-slides aria-label="Slides"></ol>
-    <p class="made muted">Made with Slidelore, a free library of slide layouts. <a href="/build">Build your own deck</a>.</p>
+    <p class="made muted">Made with Slidelore, a free library of slide layouts. <a href={to('/build')}>Build your own deck</a>.</p>
   </div>
 </Base>
 

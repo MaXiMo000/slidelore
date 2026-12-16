@@ -3,13 +3,13 @@ import { readFile } from 'node:fs/promises'
 import { extname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
-import { listPatterns, listStyles, momentUrl, searchSlides, type SlideInput } from '@slidelore/engine'
+import { listPatterns, listStyles, momentUrl, searchSlides, SITE, type SlideInput } from '@slidelore/engine'
 import { buildMcpServer } from '@slidelore/engine/mcp'
 import { buildDeck, FONT_TIP, localBackend, slug, writeDeck } from './local.ts'
 
 const VERSION = process.env.SLIDELORE_VERSION ?? '0.0.0-dev' // replaced at build time
 
-const HELP = `Slidelore ${VERSION}: great slides for people and AI agents. https://slidelore.com
+const HELP = `Slidelore ${VERSION}: great slides for people and AI agents. ${SITE}
 
 Usage
   slidelore search <what the slide must say>   Find slide patterns, e.g. "show revenue growth"

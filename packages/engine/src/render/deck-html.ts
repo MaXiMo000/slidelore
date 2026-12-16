@@ -1,5 +1,6 @@
 import { H, W, type Spec } from '../spec.ts'
 import { renderHTML, SLIDE_CSS } from './html.ts'
+import { SITE } from '../site.ts'
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
@@ -28,6 +29,6 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .mark{position:fixed;right:12px;bottom:8px;font:12px system-ui;color:#fff8;text-decoration:none}
 @media print{html,body{overflow:visible;height:auto;background:none}.deck{position:static}.deck>.sl-slide{position:relative;left:auto;top:auto;transform:none;break-after:page}.deck>.sl-slide[hidden]{display:block}.deck .off{visibility:visible}.mark{display:none}}
 </style></head><body><main class="deck">${slides}</main>
-<a class="mark" href="https://slidelore.com" target="_blank" rel="noopener">Made with Slidelore</a>
+<a class="mark" href="${SITE}" target="_blank" rel="noopener">Made with Slidelore</a>
 <script>${PLAYER}</script></body></html>`
 }

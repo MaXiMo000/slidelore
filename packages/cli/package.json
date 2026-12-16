@@ -1,7 +1,7 @@
 {
   "name": "slidelore",
   "version": "0.1.0",
-  "mcpName": "com.slidelore/slidelore",
+  "mcpName": "io.github.MaXiMo000/slidelore",
   "description": "Designed, animated, editable slide decks for people and AI assistants: search slide layouts, compose PowerPoint decks from an outline, check decks, and run the Slidelore MCP server.",
   "keywords": [
     "slides",
@@ -16,7 +16,7 @@
     "ai agents",
     "deck"
   ],
-  "homepage": "https://slidelore.com",
+  "homepage": "https://maximo000.github.io/slidelore",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MaXiMo000/slidelore.git",

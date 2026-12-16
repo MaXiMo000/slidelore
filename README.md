@@ -7,10 +7,10 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/slidelore"><img src="https://img.shields.io/npm/v/slidelore?color=FFB020&label=npm" alt="npm version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FFB020" alt="MIT licence"></a>
-  <a href="https://slidelore.com/ai"><img src="https://img.shields.io/badge/MCP-server-FFB020" alt="MCP server"></a>
+  <a href="https://maximo000.github.io/slidelore/ai"><img src="https://img.shields.io/badge/MCP-server-FFB020" alt="MCP server"></a>
 </p>
 
-<p align="center"><a href="https://slidelore.com">Try it on slidelore.com</a> &nbsp;&nbsp; <a href="https://slidelore.com/ai">Connect your AI assistant</a> &nbsp;&nbsp; <a href="https://slidelore.com/library">Browse the library</a></p>
+<p align="center"><a href="https://maximo000.github.io/slidelore">Try it live</a> &nbsp;&nbsp; <a href="https://maximo000.github.io/slidelore/ai">Connect your AI assistant</a> &nbsp;&nbsp; <a href="https://maximo000.github.io/slidelore/library">Browse the library</a></p>
 
 Ask any AI assistant for slides and you get the same deck every time: a title and five bullets. Slidelore gives people and assistants a library of slide layouts that each do one job well (a number that should land, a choice to make, a quiz, a status update), fits your words into them with the real fonts, and exports real, editable PowerPoint files.
 
@@ -18,9 +18,9 @@ Ask any AI assistant for slides and you get the same deck every time: a title an
 
 ## Get started in a minute
 
-- **In the browser:** open [slidelore.com](https://slidelore.com), type a headline, pick a look, download. Or paste an outline into [the deck builder](https://slidelore.com/build).
+- **In the browser:** open [the website](https://maximo000.github.io/slidelore), type a headline, pick a look, download. Or paste an outline into [the deck builder](https://maximo000.github.io/slidelore/build).
 - **In Claude Code:** `claude mcp add slidelore -- npx -y slidelore mcp`, then ask for a presentation and add “use slidelore”.
-- **In Cursor, VS Code, ChatGPT, Claude and others:** one-click install buttons and setup steps on [slidelore.com/ai](https://slidelore.com/ai).
+- **In Cursor, VS Code, ChatGPT, Claude and others:** one-click install buttons and setup steps on [the AI page](https://maximo000.github.io/slidelore/ai).
 - **From the terminal:** `npx slidelore compose outline.md --style keynote-black`.
 
 ## What you get
@@ -30,7 +30,7 @@ Ask any AI assistant for slides and you get the same deck every time: a title an
 - **Editable exports**: `.pptx` with real text, shapes, native charts, speaker notes and build animations; a single-file HTML presentation; Google Slides through `.pptx`.
 - **Deck builder**: write a Markdown outline (bullets, numbers, tables, checklists, quizzes, grouped sections) and Slidelore picks a layout for each slide from what you wrote.
 - **Deck doctor**: drop in any `.pptx` for a score and fixes (tiny text, walls of words, weak contrast, overlaps, font sprawl). It runs in the browser; files are never uploaded.
-- **Built for agents**: MCP server (local and hosted), CLI, REST API, `llms.txt`, and a Markdown twin of every page.
+- **Built for agents**: MCP server, CLI, REST API, `llms.txt`, and a Markdown twin of every page.
 
 ## Use it from your AI assistant
 
@@ -47,7 +47,7 @@ or just the MCP server:
 claude mcp add slidelore -- npx -y slidelore mcp
 ```
 
-Cursor, VS Code, Codex, Gemini CLI and others take the same command (`npx -y slidelore mcp`); Claude and ChatGPT on the web can add the hosted server at `https://slidelore.com/mcp`. Then ask for a presentation and add “use slidelore”. Setup for each client: [slidelore.com/ai](https://slidelore.com/ai).
+Cursor, VS Code, Codex, Gemini CLI and others take the same command (`npx -y slidelore mcp`); a hosted server for Claude and ChatGPT on the web is on the way. Then ask for a presentation and add “use slidelore”. Setup for each client: [the AI page](https://maximo000.github.io/slidelore/ai).
 
 | Tool | What it does |
 |---|---|
@@ -110,11 +110,13 @@ node scripts/sheets.ts out/       # contact sheets and lint report for every sli
 
 ## Deploy
 
-The site is static (Cloudflare Pages); the API and hosted MCP server are a Cloudflare Worker with an R2 bucket for shared decks. Both fit the free plans.
+The site is static. Every push to `main` publishes it to GitHub Pages (`.github/workflows/pages.yml`) and tells IndexNow search engines about the update. The site address lives in one place, `packages/engine/src/site.ts` (override with `SLIDELORE_URL`).
+
+The API, the hosted MCP server and shared deck links run on a Cloudflare Worker with an R2 bucket; both fit the free plans:
 
 1. Create the R2 bucket `slidelore-decks` and the Pages project `slidelore`.
 2. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets; pushes to `main` deploy both. The Worker counts which tools, layouts and looks are used (Workers Analytics Engine dataset `slidelore_usage`); it never stores what people type.
-3. To serve `/v1` and `/mcp` from the site's domain, enable the routes in `apps/worker/wrangler.toml`.
+3. To serve `/v1` and `/mcp` from the site's domain, enable the routes in `apps/worker/wrangler.toml`, and set `PUBLIC_MCP_URL` so the AI page lists the hosted server.
 4. Tag `v*` to publish the CLI to npm (needs `NPM_TOKEN`).
 
 ## Contributing

@@ -1,4 +1,5 @@
 ---
+import { to } from '../lib/url.ts'
 import Base from '../layouts/Base.astro'
 import Mount from '../components/Mount.astro'
 import Swatches from '../components/Swatches.astro'
@@ -36,13 +37,14 @@ const STYLE = 'night-editorial'
     <div class="light-table" data-grid>
       {patterns.map((p) => <div class="cell" data-cell={p.id} data-intent={p.intent}><Mount pattern={p.id} style={STYLE} /></div>)}
     </div>
-    <p class="empty" data-empty hidden>No layout matches that yet. Try fewer words, like “numbers” or “compare”, or <a href="/library">see everything</a>.</p>
+    <p class="empty" data-empty hidden>No layout matches that yet. Try fewer words, like “numbers” or “compare”, or <a href={to('/library')}>see everything</a>.</p>
   </div>
 </Base>
 
 <script>
   import { headlineOf, patternById, searchPatterns } from '@slidelore/engine/core'
   import { playOnHover, ready, scale, show, specFor } from '../client/stage.ts'
+  import { to } from '../lib/url.ts'
 
   const q = document.getElementById('q') as HTMLInputElement
   const mine = document.getElementById('mine') as HTMLInputElement
@@ -66,7 +68,7 @@ const STYLE = 'night-editorial'
       const content = words && field ? { ...p.samples[0], [field]: words } : p.samples[0]
       show(c.querySelector('[data-screen]')!, specFor(p.id, style, content))
       const a = c.querySelector('a')!
-      a.href = `/m/${p.id}/${style}`
+      a.href = to(`/m/${p.id}/${style}`)
       a.querySelector('.mount-label span:last-child')!.textContent = document.querySelector<HTMLInputElement>(`input[name="look"][value="${style}"]`)!.getAttribute('aria-label')
     }
   }

@@ -1,8 +1,9 @@
 ---
+import { to } from '../lib/url.ts'
 import { patternById, slideHTML, styleById } from '../lib/library.ts'
 
 type Props = { pattern: string; style: string; sample?: number; href?: string; label?: boolean; eager?: boolean }
-const { pattern, style, sample = 0, href = `/m/${pattern}/${style}`, label = true } = Astro.props
+const { pattern, style, sample = 0, href = to(`/m/${pattern}/${style}`), label = true } = Astro.props
 const p = patternById(pattern)!
 const s = styleById(style)!
 ---

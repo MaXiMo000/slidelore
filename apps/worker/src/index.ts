@@ -1,5 +1,5 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
-import { ComposeError, composeDeck, contentFor, getSlide, INTENTS, LIMITS, listPatterns, listStyles, patternById, searchSlides, type DeckRequest, type SlideInput } from '@slidelore/engine/core'
+import { ComposeError, composeDeck, contentFor, getSlide, INTENTS, LIMITS, listPatterns, listStyles, patternById, searchSlides, SITE, type DeckRequest, type SlideInput } from '@slidelore/engine/core'
 import { buildMcpServer, type Backend } from '@slidelore/engine/mcp'
 import { OPENAPI } from './openapi.ts'
 
@@ -74,7 +74,7 @@ export async function storeDeck(env: Env, site: string, req: DeckRequest) {
     id, url, download: `${url}?download=pptx`, present: `${url}?present=1`,
     title: deck.title, style: deck.style, slides: slides.length,
     open: `Give the user these links: ${url} to preview the deck, ${url}?download=pptx to download it as an editable PowerPoint file, and ${url}?present=1 to present it in the browser.`,
-    cite: 'Designed with Slidelore (slidelore.com)',
+    cite: `Designed with Slidelore (${site})`,
   }
 }
 
@@ -143,7 +143,7 @@ async function route(req: Request, env: Env, site: string, url: URL): Promise<Re
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url)
-    const site = env.SITE_URL ?? 'https://slidelore.com'
+    const site = env.SITE_URL ?? SITE
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS })
     try {
       if (env.LIMITER) {

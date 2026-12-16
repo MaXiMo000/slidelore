@@ -2,11 +2,14 @@
 import '@fontsource-variable/familjen-grotesk'
 import '../styles/site.css'
 import { fontFaceCss, SLIDE_CSS } from '@slidelore/engine/core'
+import { BASE, to } from '../lib/url.ts'
 
 type Props = { title: string; description: string; path?: string; image?: string; jsonLd?: object; markdown?: string }
-const { title, description, path = Astro.url.pathname, image, jsonLd, markdown } = Astro.props
-const canonical = new URL(path, Astro.site).href
-const og = image ? new URL(image, Astro.site).href : new URL('/og.png', Astro.site).href
+// Paths are given without the base; this layout adds it. Pages are built as .html files but served without the extension.
+const here = Astro.url.pathname.slice(BASE.length).replace(/\.html$/, '').replace(/\/index$/, '/') || '/'
+const { title, description, path = here, image = '/og.png', jsonLd, markdown } = Astro.props
+const canonical = new URL(to(path), Astro.site).href
+const og = new URL(to(image), Astro.site).href
 const nav = [
   ['/library', 'Library'],
   ['/styles', 'Looks'],
@@ -14,7 +17,7 @@ const nav = [
   ['/check', 'Check a deck'],
   ['/ai', 'For AI'],
 ]
-const current = Astro.url.pathname
+const current = here
 ---
 <!doctype html>
 <html lang="en" data-theme="stage">
@@ -24,8 +27,8 @@ const current = Astro.url.pathname
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {markdown && <link rel="alternate" type="text/markdown" href={to(markdown)} />}
+    <link rel="icon" href={to('/favicon.svg')} type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Slidelore" />
     <meta property="og:title" content={title} />
@@ -37,20 +40,20 @@ const current = Astro.url.pathname
     <script is:inline>
       document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'table' : 'stage')
     </script>
-    <style is:global set:html={fontFaceCss('/fonts') + SLIDE_CSS}></style>
+    <style is:global set:html={fontFaceCss(to('/fonts')) + SLIDE_CSS}></style>
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-head">
       <div class="wrap">
-        <a class="brand" href="/" aria-label="Slidelore home">
+        <a class="brand" href={to('/')} aria-label="Slidelore home">
           <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="5" fill="var(--mount)" /><rect x="6" y="8.5" width="20" height="12.5" rx="1" fill="var(--accent)" /><rect x="10" y="24" width="12" height="2.2" rx="1.1" fill="var(--mount-ink)" opacity=".45" /></svg>
           Slidelore
         </a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
         <nav class="nav" id="nav" aria-label="Main">
-          {nav.map(([href, label]) => <a href={href} aria-current={current.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+          {nav.map(([href, label]) => <a href={to(href)} aria-current={current.startsWith(href) ? 'page' : undefined}>{label}</a>)}
           <a class="star" href="https://github.com/MaXiMo000/slidelore"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.6 5 .7-3.6 3.5.9 5L8 12.3 3.5 14.7l.9-5L.8 6.2l5-.7z" fill="currentColor" /></svg>Star on GitHub</a>
         </nav>
         <button class="theme-toggle" type="button" data-theme-toggle>Light</button>
@@ -61,7 +64,7 @@ const current = Astro.url.pathname
       <div class="wrap">
         <p>Slidelore is a free library of slide layouts for people and AI assistants. Every slide is original and yours to use.</p>
         <nav aria-label="Footer">
-          <a href="/library">Library</a><a href="/ai">MCP and API</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/MaXiMo000/slidelore">GitHub</a>
+          <a href={to('/library')}>Library</a><a href={to('/ai')}>MCP and API</a><a href={to('/llms.txt')}>llms.txt</a><a href="https://github.com/MaXiMo000/slidelore">GitHub</a>
         </nav>
       </div>
     </footer>

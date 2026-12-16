@@ -1,4 +1,5 @@
 ---
+import { to } from '../lib/url.ts'
 import Base from '../layouts/Base.astro'
 import Swatches from '../components/Swatches.astro'
 
@@ -163,7 +164,7 @@ Week 24
             <li>Bullets that start with a time (<code>- 09:00 Welcome</code>) become a schedule; <code>- Question? Answer</code> becomes an FAQ.</li>
             <li>A fenced code block becomes a code slide; dated bullets (<code>- 2024: Launched</code>) become a timeline; <code>1. Step: detail</code> becomes a process.</li>
             <li>Two <code>### groups</code> become a side-by-side choice (add “(recommended)” to one), or pros and cons when named that way; <code>&gt; quote</code> becomes a quote.</li>
-            <li>Force a layout with <code>pattern: big-number</code> under a heading. <a href="/library">See all layouts</a>.</li>
+            <li>Force a layout with <code>pattern: big-number</code> under a heading. <a href={to('/library')}>See all layouts</a>.</li>
           </ul>
         </details>
       </div>

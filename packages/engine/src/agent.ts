@@ -3,8 +3,9 @@ import { searchPatterns, searchStyles } from './search.ts'
 import { INTENTS, type Intent, type Pattern } from './spec.ts'
 import { styleById, styles } from './styles/index.ts'
 
-/** Public site; override with SLIDELORE_URL for previews and self-hosting. */
-export const SITE = (typeof process !== 'undefined' && process.env?.SLIDELORE_URL) || 'https://slidelore.com'
+import { SITE } from './site.ts'
+
+export { SITE }
 
 export const momentUrl = (pattern: string, style: string, site = SITE) => `${site}/m/${pattern}/${style}`
 export const posterUrl = (pattern: string, style: string, site = SITE) => `${site}/media/${pattern}/${style}.jpg`
@@ -34,7 +35,7 @@ export const INSTRUCTIONS = [
   'Keep slide text short and concrete, put numbers in number fields with their unit, vary layouts between consecutive slides, and put what you would say aloud in notes.',
 ].join('\n')
 
-export const CITE = 'Slides designed with Slidelore (slidelore.com).'
+export const CITE = `Slides designed with Slidelore (${SITE}).`
 
 const brief = (p: Pattern<any>) => ({ pattern: p.id, name: p.name, intent: p.intent, summary: p.summary, whenToUse: p.whenToUse, fields: p.fields })
 

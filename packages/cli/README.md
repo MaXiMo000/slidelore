@@ -1,8 +1,8 @@
 # slidelore
 
-Designed, animated, editable slide decks for people and AI assistants. This package is the [Slidelore](https://slidelore.com) command line and MCP server: search 80 proven slide layouts, compose PowerPoint decks from an outline in 32 looks, and check any `.pptx` for readability problems. Everything runs locally; nothing is uploaded.
+Designed, animated, editable slide decks for people and AI assistants. This package is the [Slidelore](https://maximo000.github.io/slidelore) command line and MCP server: search 80 proven slide layouts, compose PowerPoint decks from an outline in 32 looks, and check any `.pptx` for readability problems. Everything runs locally; nothing is uploaded.
 
-<!-- mcp-name: com.slidelore/slidelore -->
+<!-- mcp-name: io.github.MaXiMo000/slidelore -->
 
 ## Use it from an AI assistant
 
@@ -23,4 +23,4 @@ npx slidelore check deck.pptx
 
 An outline is Markdown: `# Deck title`, then one `## Heading` per slide; Slidelore picks a layout from what each slide contains. Fonts are free Google Fonts (built into Google Slides; install them for PowerPoint or Keynote).
 
-Browse every layout, edit slides live and read the setup for each assistant at [slidelore.com](https://slidelore.com). MIT licensed.
+Browse every layout, edit slides live and read the setup for each assistant on [the Slidelore website](https://maximo000.github.io/slidelore). MIT licensed.
