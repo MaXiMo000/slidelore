@@ -1,7 +1,7 @@
 ---
 import '@fontsource-variable/familjen-grotesk'
 import '../styles/site.css'
-import { fontFaceCss, SLIDE_CSS } from '@slidelore/engine/core'
+import { SLIDE_CSS } from '@slidelore/engine/core'
 import { BASE, to } from '../lib/url.ts'
 
 type Props = { title: string; description: string; path?: string; image?: string; jsonLd?: object; markdown?: string }
@@ -40,7 +40,8 @@ const current = here
     <script is:inline>
       document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'table' : 'stage')
     </script>
-    <style is:global set:html={fontFaceCss(to('/fonts')) + SLIDE_CSS}></style>
+    <link rel="stylesheet" href={to('/fonts.css')} />
+    <style is:global set:html={SLIDE_CSS}></style>
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
