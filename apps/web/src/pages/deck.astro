@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro'
+---
+<Base title="A deck made with Slidelore" description="Preview this deck, present it in the browser, or download it as an editable PowerPoint file.">
+  <div class="wrap viewer">
+    <header class="v-head">
+      <h1 data-title>Loading the deck…</h1>
+      <p class="muted" data-meta></p>
+      <div class="v-actions" hidden data-actions>
+        <button class="btn primary" type="button" data-present>Present</button>
+        <button class="btn" type="button" data-pptx>Download PowerPoint</button>
+        <button class="btn" type="button" data-html>Download HTML</button>
+        <button class="btn" type="button" data-copy>Copy link</button>
+      </div>
+      <p class="muted" role="status" aria-live="polite" data-status></p>
+    </header>
+    <ol class="slides" data-slides aria-label="Slides"></ol>
+    <p class="made muted">Made with Slidelore, a free library of slide layouts. <a href="/build">Build your own deck</a>.</p>
+  </div>
+</Base>
+
+<script>
+  import { patternById, renderHTML, styleById, type SlideInput } from '@slidelore/engine/core'
+  import { action, downloadHTML, downloadPPTX, present, API } from '../client/export.ts'
+  import { deck, ready, scale } from '../client/stage.ts'
+
+  const status = document.querySelector<HTMLElement>('[data-status]')!
+  // /d/<id> in production (rewritten to this page); ?id=<id> also works, e.g. in local development.
+  const id = (location.pathname.match(/\/d\/([a-f0-9]{20})$/)?.[1] ?? new URLSearchParams(location.search).get('id'))?.match(/^[a-f0-9]{20}$/)?.[0]
+
+  async function load() {
+    if (!id) throw new Error('This link is not a deck link')
+    const res = await fetch(`${API}/v1/decks/${id}`)
+    if (res.status === 404) throw new Error('This deck does not exist or the link is mistyped')
+    if (!res.ok) throw new Error('The deck could not be loaded right now; try again in a moment')
+    const data = (await res.json()) as { title: string; style: string; slides: SlideInput[] }
+    await ready([data.style])
+    const d = deck({ title: data.title, style: data.style, slides: data.slides })
+    document.title = `${d.title} | Slidelore`
+    document.querySelector('[data-title]')!.textContent = d.title
+    document.querySelector('[data-meta]')!.textContent = `${d.specs.length} slides in the ${styleById(d.style)?.name ?? d.style} style`
+    const list = document.querySelector<HTMLOListElement>('[data-slides]')!
+    list.replaceChildren(...d.specs.map((spec, i) => {
+      const li = document.createElement('li')
+      li.innerHTML = `<div class="mount"><div class="screen" data-screen>${renderHTML(spec)}</div><span class="mount-label"><span>${i + 1}</span><span></span></span></div>`
+      li.querySelector('.mount-label span:last-child')!.textContent = patternById(d.slides[i].pattern)?.name ?? ''
+      return li
+    }))
+    scale(list)
+    document.querySelector<HTMLElement>('[data-actions]')!.hidden = false
+    action(document.querySelector('[data-pptx]')!, status, async () => { await downloadPPTX(d.specs, d.title); return 'Downloaded. Open it in PowerPoint, Keynote or Google Slides.' })
+    action(document.querySelector('[data-html]')!, status, async () => { await downloadHTML(d.specs, d.title, d.style); return 'Downloaded. Open it in a browser and press the right arrow to present.' })
+    action(document.querySelector('[data-copy]')!, status, async () => { await navigator.clipboard.writeText(location.href); return 'Link copied.' })
+    action(document.querySelector('[data-present]')!, status, async () => present(d.specs, d.title))
+  }
+
+  load().catch((e: Error) => {
+    document.querySelector('[data-title]')!.textContent = 'Deck not found'
+    status.textContent = e.message
+  })
+</script>
+
+<style>
+  .viewer { padding-block: 2.5rem 5rem; display: grid; gap: 2rem; }
+  .v-head { display: grid; gap: .8rem; }
+  .v-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .v-actions[hidden] { display: none; }
+  .slides { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 1.2rem; }
+</style>

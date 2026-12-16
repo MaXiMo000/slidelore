@@ -76,6 +76,7 @@ ana@pantry.example`
             <button class="btn primary" type="button" data-pptx>Download PowerPoint</button>
             <button class="btn" type="button" data-html>Download HTML</button>
             <button class="btn" type="button" data-present>Present</button>
+            <button class="btn" type="button" data-share>Share link</button>
           </div>
           <p class="muted" role="status" aria-live="polite" data-status></p>
         </div>
@@ -87,8 +88,8 @@ ana@pantry.example`
 </Base>
 
 <script>
-  import { patternById, renderDeckHTML, renderHTML, styleById } from '@slidelore/engine/core'
-  import { action, downloadHTML, downloadPPTX } from '../client/export.ts'
+  import { patternById, renderHTML, styleById } from '@slidelore/engine/core'
+  import { action, downloadHTML, downloadPPTX, present, share } from '../client/export.ts'
   import { deck, ready, scale } from '../client/stage.ts'
 
   const area = document.getElementById('outline') as HTMLTextAreaElement
@@ -138,13 +139,13 @@ ana@pantry.example`
   const need = () => { if (!current) throw new Error('fix the outline first'); return current }
   action(document.querySelector('[data-pptx]')!, status, async () => { const d = need(); await downloadPPTX(d.specs, d.title); return 'Downloaded. Open it in PowerPoint, Keynote or Google Slides.' })
   action(document.querySelector('[data-html]')!, status, async () => { const d = need(); await downloadHTML(d.specs, d.title, d.style); return 'Downloaded. Open it in a browser and press the right arrow to present.' })
-  action(document.querySelector('[data-present]')!, status, async () => {
+  action(document.querySelector('[data-present]')!, status, async () => { const d = need(); return present(d.specs, d.title) })
+
+  action(document.querySelector('[data-share]')!, status, async () => {
     const d = need()
-    const w = window.open('', '_blank')
-    if (!w) return 'Allow pop-ups for this site to present in a new tab.'
-    const css = [...document.styleSheets].map((s) => { try { return [...s.cssRules].filter((r) => r.cssText.startsWith('@font-face')).map((r) => r.cssText.replace(/url\("?\//g, `url("${location.origin}/`)).join('') } catch { return '' } }).join('')
-    w.document.write(renderDeckHTML(d.specs, { title: d.title, fontCss: css }))
-    w.document.close()
+    const url = await share({ title: d.title, style: d.style, slides: d.slides })
+    await navigator.clipboard.writeText(url).catch(() => {})
+    return `Link copied: ${url}`
   })
 
   ready([style]).then(render)

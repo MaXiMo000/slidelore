@@ -1,0 +1,27 @@
+# Deployed by .github/workflows/deploy.yml (wrangler runs in CI, not locally).
+name = "slidelore-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+SITE_URL = "https://slidelore.com"
+
+[[r2_buckets]]
+binding = "DECKS"
+bucket_name = "slidelore-decks"
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }
+
+[observability]
+enabled = true
+
+# Serve the API and MCP from the site's own domain once it is on Cloudflare:
+# routes = [
+#   { pattern = "slidelore.com/v1/*", zone_name = "slidelore.com" },
+#   { pattern = "slidelore.com/mcp", zone_name = "slidelore.com" },
+#   { pattern = "slidelore.com/openapi.json", zone_name = "slidelore.com" },
+# ]

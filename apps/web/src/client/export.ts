@@ -1,5 +1,5 @@
 // Downloads, done entirely in the browser: nothing is uploaded.
-import { fontFaces, renderDeckHTML, styleById, type Spec } from '@slidelore/engine/core'
+import { fontFaces, renderDeckHTML, styleById, type DeckRequest, type Spec } from '@slidelore/engine/core'
 
 export function download(name: string, data: BlobPart, type: string): void {
   const url = URL.createObjectURL(new Blob([data], { type }))
@@ -51,4 +51,29 @@ export function action(button: HTMLButtonElement, status: HTMLElement, run: () =
       button.textContent = label
     }
   })
+}
+
+/** Opens the deck in a new tab as a presentation, reusing this page's slide fonts. */
+export function present(specs: Spec[], title: string): string | void {
+  const w = window.open('', '_blank')
+  if (!w) return 'Allow pop-ups for this site to present in a new tab.'
+  const css = [...document.styleSheets].map((sheet) => {
+    try {
+      return [...sheet.cssRules].filter((r) => r.cssText.startsWith('@font-face')).map((r) => r.cssText.replace(/url\("?\//g, `url("${location.origin}/`)).join('')
+    } catch {
+      return '' // cross-origin sheets cannot be read
+    }
+  }).join('')
+  w.document.write(renderDeckHTML(specs, { title, fontCss: css }))
+  w.document.close()
+}
+
+export const API = import.meta.env.PUBLIC_API_URL ?? ''
+
+/** Stores the deck and returns its public link. */
+export async function share(req: DeckRequest): Promise<string> {
+  const res = await fetch(`${API}/v1/compose`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req) })
+  const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
+  if (!res.ok || !body.url) throw new Error(body.error ?? 'sharing is not available right now')
+  return body.url
 }

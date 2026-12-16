@@ -1,0 +1,8 @@
+{
+  "name": "@slidelore/worker",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@slidelore/engine": "*"
+  }
+}

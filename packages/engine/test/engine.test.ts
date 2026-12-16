@@ -103,6 +103,15 @@ describe('renderers', () => {
     const html = renderHTML(spec)
     assert.ok(!html.includes('<script>') && !html.includes('<b>'))
   })
+  it('marks every animated element with its build step when presenting', () => {
+    const [spec] = compose([{ pattern: 'stat-trio' }], 'riso')
+    const html = renderHTML(spec, { present: true })
+    const steps = [...html.matchAll(/ data-step="([^"]*)"/g)].map((m) => m[1])
+    assert.equal(steps.length, spec.elements.filter((e) => e.anim).length)
+    assert.ok(steps.every((v) => /^\d+$/.test(v)), `steps: ${steps.join(',')}`)
+    assert.ok(!/class="[^"]*data-step/.test(html))
+  })
+
   it('writes a PPTX whose animations point at real shapes', async () => {
     const specs = compose(patterns.map((p) => ({ pattern: p.id })), 'night-editorial').map((s) => fitSpec(s, measure).spec)
     const zip = await JSZip.loadAsync(await renderPPTX(specs))

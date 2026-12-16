@@ -22,11 +22,11 @@ export function renderDeckHTML(specs: Spec[], opts: { title: string; fontCss: st
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(opts.title)}</title>
 <meta name="generator" content="Slidelore"><style>${opts.fontCss}${SLIDE_CSS}
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
-.deck{position:fixed;inset:0;display:grid;place-items:center}
-.deck>.sl-slide{transform:scale(var(--z,.5));transform-origin:center}
+.deck{position:fixed;inset:0;overflow:hidden}
+.deck>.sl-slide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--z,.5))}
 .deck .off{visibility:hidden;animation:none!important}.deck .done{animation:none!important}
 .mark{position:fixed;right:12px;bottom:8px;font:12px system-ui;color:#fff8;text-decoration:none}
-@media print{html,body{overflow:visible;height:auto;background:none}.deck{position:static;display:block}.deck>.sl-slide{transform:none;break-after:page}.deck>.sl-slide[hidden]{display:block}.deck .off{visibility:visible}.mark{display:none}}
+@media print{html,body{overflow:visible;height:auto;background:none}.deck{position:static}.deck>.sl-slide{position:relative;left:auto;top:auto;transform:none;break-after:page}.deck>.sl-slide[hidden]{display:block}.deck .off{visibility:visible}.mark{display:none}}
 </style></head><body><main class="deck">${slides}</main>
 <a class="mark" href="https://slidelore.com" target="_blank" rel="noopener">Made with Slidelore</a>
 <script>${PLAYER}</script></body></html>`

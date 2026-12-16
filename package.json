@@ -10,7 +10,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "test": "node --test 'packages/*/test/**/*.test.ts'"
+    "test": "node --test 'packages/*/test/*.test.ts' 'apps/*/test/*.test.ts'"
   },
   "devDependencies": {
     "@fontsource/archivo": "^5.3.1",

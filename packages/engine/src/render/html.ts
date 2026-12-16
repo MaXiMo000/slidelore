@@ -45,25 +45,26 @@ function elementHTML(el: Element, spec: Spec, present: boolean): string {
   const pos = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`
   let cls = 'sl-el'
   let anim = ''
+  let attrs = `data-role="${el.role}"`
   if (el.anim) {
     // Previews play every step on a timer; presenting plays one step per click.
     const order = (el.anim.order ?? 0) * spec.motion.stagger
     const delay = present ? order : el.anim.step * PREVIEW_STEP_GAP + order
     cls += ` sl-anim sl-${el.anim.effect}`
     anim = `;animation-duration:${spec.motion.duration}ms;animation-delay:${delay}ms`
-    if (present) cls += `" data-step="${el.anim.step}`
+    if (present) attrs += ` data-step="${el.anim.step}"`
   }
   switch (el.kind) {
     case 'text':
-      return `<div class="${cls} sl-text" data-role="${el.role}" style="${pos};${textCss(el.style)}${anim}">${esc(el.lines ? el.lines.join('\n') : el.text)}</div>`
+      return `<div class="${cls} sl-text" ${attrs} style="${pos};${textCss(el.style)}${anim}">${esc(el.lines ? el.lines.join('\n') : el.text)}</div>`
     case 'rect':
-      return `<div class="${cls}" data-role="${el.role}" style="${pos};${paint(el.fill, el.stroke)};border-radius:${el.radius ?? 0}px${anim}"></div>`
+      return `<div class="${cls}" ${attrs} style="${pos};${paint(el.fill, el.stroke)};border-radius:${el.radius ?? 0}px${anim}"></div>`
     case 'ellipse':
-      return `<div class="${cls}" data-role="${el.role}" style="${pos};${paint(el.fill, el.stroke)};border-radius:50%${anim}"></div>`
+      return `<div class="${cls}" ${attrs} style="${pos};${paint(el.fill, el.stroke)};border-radius:50%${anim}"></div>`
     case 'chart':
-      return `<div class="${cls}" data-role="${el.role}" style="${pos}${anim}">${chartSVG(el)}</div>`
+      return `<div class="${cls}" ${attrs} style="${pos}${anim}">${chartSVG(el)}</div>`
     case 'line':
-      return `<div class="${cls}" data-role="${el.role}" style="left:${x}px;top:${y - el.width / 2}px;width:${w}px;height:${el.width}px;background:${el.color}${anim}"></div>`
+      return `<div class="${cls}" ${attrs} style="left:${x}px;top:${y - el.width / 2}px;width:${w}px;height:${el.width}px;background:${el.color}${anim}"></div>`
   }
 }
 

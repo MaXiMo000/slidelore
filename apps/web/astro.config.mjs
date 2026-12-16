@@ -6,5 +6,11 @@ export default defineConfig({
   integrations: [sitemap()],
   trailingSlash: 'never',
   build: { format: 'file' },
-  vite: { server: { fs: { allow: ['../..'] } } },
+  vite: {
+    server: {
+      fs: { allow: ['../..'] },
+      // In development the API runs locally (node apps/worker/src/dev.ts); in production it shares the domain.
+      proxy: { '/v1': 'http://localhost:8787', '/mcp': 'http://localhost:8787', '/openapi.json': 'http://localhost:8787' },
+    },
+  },
 })
