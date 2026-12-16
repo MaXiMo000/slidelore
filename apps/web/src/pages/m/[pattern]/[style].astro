@@ -62,7 +62,7 @@ const ld = {
         <button class="btn primary" type="button" data-pptx>Download PowerPoint</button>
         <button class="btn" type="button" data-html>Download HTML</button>
       </div>
-      <p class="muted small-print">Opens in PowerPoint, Keynote and Google Slides with real, editable text. Fonts: {s.font.display} and {s.font.text}, free from Google Fonts.</p>
+      <p class="muted small-print">Opens in PowerPoint, Keynote and Google Slides with real, editable text. {s.font.display === s.font.text ? `Font: ${s.font.text}` : `Fonts: ${s.font.display} and ${s.font.text}`}, free from Google Fonts.</p>
 
       <details class="panel-block editor" open>
         <summary>Your words</summary>
