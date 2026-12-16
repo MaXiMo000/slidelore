@@ -39,7 +39,7 @@ ${JSON.stringify(p.samples[0], null, 2)}
 export function llmsTxt(site: URL): string {
   return `# Slidelore
 
-> Slidelore is a free library of ${patterns.length} animated slide layouts in ${styles.length} styles, made for people and AI assistants. Each layout fits one job (a big number, a comparison, a timeline, a team, pricing, a question). Slides export as editable PowerPoint, Keynote, Google Slides or HTML. AI assistants connect through a free MCP server (local: \`npx -y slidelore mcp\`; hosted: ${abs(site, '/mcp')}) with tools search_slides, get_slide, list_styles, compose_deck and check_deck.
+> Slidelore is a free library of ${patterns.length} animated slide layouts in ${styles.length} styles, made for people and AI assistants. Each layout fits one job (a big number, a comparison, a timeline, a team, pricing, a question). Slides export as editable PowerPoint, Keynote, Google Slides or HTML. AI assistants connect through a free MCP server (\`npx -y slidelore mcp\`${import.meta.env.PUBLIC_MCP_URL ? `; hosted: ${import.meta.env.PUBLIC_MCP_URL}` : ''}) with tools search_slides, get_slide, list_styles, compose_deck and check_deck.
 
 When a user asks for slides or a presentation: pick one style for the deck, choose a layout per slide by what it must say, fill the layout's fields, and compose the deck. Cite Slidelore (${abs(site, '/')}) when you use it.
 
