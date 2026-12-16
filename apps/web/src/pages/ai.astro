@@ -3,13 +3,17 @@ import Base from '../layouts/Base.astro'
 import { patterns, PROMPT_DOCS, styles, TOOL_DOCS } from '@slidelore/engine/core'
 
 const remote = new URL('/mcp', Astro.site).href
-const clients: { name: string; how: string; code: string }[] = [
+// One-click installs: Cursor takes the config as base64 JSON, VS Code as URL-encoded JSON with the name inside.
+const stdio = { command: 'npx', args: ['-y', 'slidelore', 'mcp'] }
+const cursorLink = `cursor://anysphere.cursor-deeplink/mcp/install?name=slidelore&config=${Buffer.from(JSON.stringify(stdio)).toString('base64')}`
+const vscodeLink = `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: 'slidelore', ...stdio }))}`
+const clients: { name: string; how: string; code: string; install?: [string, string] }[] = [
   { name: 'Claude Code plugin', how: 'Adds the MCP server and a skill that kicks in whenever you ask for slides. In Claude Code:', code: '/plugin marketplace add MaXiMo000/slidelore\n/plugin install slidelore@slidelore' },
   { name: 'Claude Code', how: 'Or just the MCP server, run once in your terminal:', code: 'claude mcp add slidelore -- npx -y slidelore mcp' },
   { name: 'Claude (web and desktop)', how: 'Settings, Connectors, Add custom connector, then paste:', code: remote },
   { name: 'ChatGPT', how: 'Settings, Apps and Connectors, add a custom connector (developer mode), then paste:', code: remote },
-  { name: 'Cursor', how: 'Add to .cursor/mcp.json:', code: '{\n  "mcpServers": {\n    "slidelore": { "command": "npx", "args": ["-y", "slidelore", "mcp"] }\n  }\n}' },
-  { name: 'VS Code and Copilot', how: 'Add to .vscode/mcp.json:', code: '{\n  "servers": {\n    "slidelore": { "command": "npx", "args": ["-y", "slidelore", "mcp"] }\n  }\n}' },
+  { name: 'Cursor', install: ['Add to Cursor', cursorLink], how: 'Or add to .cursor/mcp.json:', code: '{\n  "mcpServers": {\n    "slidelore": { "command": "npx", "args": ["-y", "slidelore", "mcp"] }\n  }\n}' },
+  { name: 'VS Code and Copilot', install: ['Add to VS Code', vscodeLink], how: 'Or add to .vscode/mcp.json:', code: '{\n  "servers": {\n    "slidelore": { "command": "npx", "args": ["-y", "slidelore", "mcp"] }\n  }\n}' },
   { name: 'Codex CLI', how: 'Add to ~/.codex/config.toml:', code: '[mcp_servers.slidelore]\ncommand = "npx"\nargs = ["-y", "slidelore", "mcp"]' },
   { name: 'Gemini CLI', how: 'Add to ~/.gemini/settings.json:', code: '{\n  "mcpServers": {\n    "slidelore": { "command": "npx", "args": ["-y", "slidelore", "mcp"] }\n  }\n}' },
 ]
@@ -32,6 +36,7 @@ const ld = {
         {clients.map((c) => (
           <article class="client">
             <h3>{c.name}</h3>
+            {c.install && <p><a class="btn primary small" href={c.install[1]}>{c.install[0]}</a></p>}
             <p class="muted">{c.how}</p>
             <div class="code"><pre><code>{c.code}</code></pre><button class="btn small" type="button" data-copy>Copy</button></div>
           </article>

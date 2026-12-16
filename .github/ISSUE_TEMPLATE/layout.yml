@@ -1,0 +1,21 @@
+name: Ask for a layout
+description: A kind of slide you need that Slidelore does not have yet
+labels: [layout request]
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: What should the slide do?
+      description: The job, in plain words, e.g. "compare three plans by price and features".
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example content
+      description: The words or numbers you would put on it.
+  - type: input
+    id: where
+    attributes:
+      label: Where would you use it?
+      description: A pitch, a lesson, a team update, a talk...

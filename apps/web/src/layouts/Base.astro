@@ -51,6 +51,7 @@ const current = Astro.url.pathname
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
         <nav class="nav" id="nav" aria-label="Main">
           {nav.map(([href, label]) => <a href={href} aria-current={current.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+          <a class="star" href="https://github.com/MaXiMo000/slidelore"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.6 5 .7-3.6 3.5.9 5L8 12.3 3.5 14.7l.9-5L.8 6.2l5-.7z" fill="currentColor" /></svg>Star on GitHub</a>
         </nav>
         <button class="theme-toggle" type="button" data-theme-toggle>Light</button>
       </div>

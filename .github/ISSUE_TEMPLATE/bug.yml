@@ -1,0 +1,16 @@
+name: Report a problem
+description: Something looks wrong or does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you saw. A link to the slide or a screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Website page, PowerPoint, Keynote, Google Slides, the CLI or an AI assistant (which one)

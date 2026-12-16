@@ -1,10 +1,27 @@
-<p align="center"><img src="docs/slidelore.png" alt="Slidelore: every great slide, ready for your words" width="760"></p>
+<p align="center"><img src="docs/demo.gif" alt="One headline typed into four Slidelore layouts at once; each layout refits the words as they are typed" width="760"></p>
 
-# Slidelore
+<h1 align="center">Slidelore</h1>
 
-**A free library of animated slide layouts for people and AI assistants.** Find the slide by what it needs to say, type your words, and download a deck you can still edit in PowerPoint, Keynote or Google Slides. AI assistants use the same library through a free MCP server, so “make me a deck” comes back designed instead of generic.
+<p align="center"><b>80 slide layouts in 32 looks, free for people and AI assistants.</b><br>Type your words, pick a look, and download a deck you can still edit in PowerPoint, Keynote or Google Slides.</p>
 
-[slidelore.com](https://slidelore.com) · [Use it from AI](https://slidelore.com/ai) · [npm](https://www.npmjs.com/package/slidelore)
+<p align="center">
+  <a href="https://www.npmjs.com/package/slidelore"><img src="https://img.shields.io/npm/v/slidelore?color=FFB020&label=npm" alt="npm version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FFB020" alt="MIT licence"></a>
+  <a href="https://slidelore.com/ai"><img src="https://img.shields.io/badge/MCP-server-FFB020" alt="MCP server"></a>
+</p>
+
+<p align="center"><a href="https://slidelore.com">Try it on slidelore.com</a> &nbsp;&nbsp; <a href="https://slidelore.com/ai">Connect your AI assistant</a> &nbsp;&nbsp; <a href="https://slidelore.com/library">Browse the library</a></p>
+
+Ask any AI assistant for slides and you get the same deck every time: a title and five bullets. Slidelore gives people and assistants a library of slide layouts that each do one job well (a number that should land, a choice to make, a quiz, a status update), fits your words into them with the real fonts, and exports real, editable PowerPoint files.
+
+<p align="center"><img src="docs/gallery.jpg" alt="Twelve Slidelore slides: a big number, a quiz, a growth chart, a SWOT, a quote, a status report, a hub-and-spoke diagram, a waterfall, a dot chart, a done-doing-next board, a decision tree and an org chart, each in a different look" width="900"></p>
+
+## Get started in a minute
+
+- **In the browser:** open [slidelore.com](https://slidelore.com), type a headline, pick a look, download. Or paste an outline into [the deck builder](https://slidelore.com/build).
+- **In Claude Code:** `claude mcp add slidelore -- npx -y slidelore mcp`, then ask for a presentation and add “use slidelore”.
+- **In Cursor, VS Code, ChatGPT, Claude and others:** one-click install buttons and setup steps on [slidelore.com/ai](https://slidelore.com/ai).
+- **From the terminal:** `npx slidelore compose outline.md --style keynote-black`.
 
 ## What you get
 
@@ -71,6 +88,7 @@ packages/cli      The `slidelore` npm package: CLI and local (stdio) MCP server
 apps/web          Astro site: library, slide pages, builder, doctor, AI docs, llms.txt
 apps/worker       Cloudflare Worker: REST API, hosted MCP server, shared deck links (R2)
 scripts           Font vendoring, slide posters and social card, QA contact sheets
+docs              Images used in this README
 plugin            Claude Code plugin: bundled MCP server and the slidelore skill
 server.json       Entry for the official MCP Registry
 ```
@@ -99,9 +117,11 @@ The site is static (Cloudflare Pages); the API and hosted MCP server are a Cloud
 3. To serve `/v1` and `/mcp` from the site's domain, enable the routes in `apps/worker/wrangler.toml`.
 4. Tag `v*` to publish the CLI to npm (needs `NPM_TOKEN`).
 
-## Add a layout or a look
+## Contributing
 
-Layouts live in `packages/engine/src/patterns` as small functions from content to positioned elements; looks live in `packages/engine/src/styles`. Add one, run `npm test` (the quality gate checks it in every combination), and open a pull request.
+New layouts and looks are the most welcome contributions: each one is a small function, and the test suite checks it in every combination for you. See [CONTRIBUTING.md](CONTRIBUTING.md), or [ask for a layout](https://github.com/MaXiMo000/slidelore/issues/new?template=layout.yml) you wish existed.
+
+If Slidelore made a deck better for you, a star helps other people find it.
 
 ## License
 
