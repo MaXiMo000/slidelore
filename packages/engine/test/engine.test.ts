@@ -126,7 +126,7 @@ describe('outline: data, lists and code', () => {
       '## Lab rules', '### Do', '- Wear goggles', "### Don't", '- Eat at the bench', '## Q3 OKRs', 'Make week one effortless', '- Plan a full week: 72%', '- Fast lists: 45%',
       '## Glossary', '- Churn: customers who stop paying', '- Basket: what you plan to buy', '## Next steps', '- Finish fallback — Dev team — Fri', '- Record video — Maya — Mon',
       '## Launch risks', '- Approval late — high — cards only', '- Traffic spike — medium — load test', '## Learning objectives', '- Name the states of water', '- Explain clouds',
-      '## Coffee break', 'Back at 10:45', '## Contact', '- Email: maya@pantry.app', '- Web: pantry.app'].join('\n'))
+      '## Coffee break', 'Back at 10:45', '## Contact', '- Email: maya@pantry.example', '- Web: pantry.example'].join('\n'))
     assert.deepEqual(o.slides.map((s) => s.pattern), ['title', 'data-table', 'checklist', 'status-report', 'quiz', 'swot', 'kanban', 'myth-fact', 'do-dont', 'okrs', 'glossary', 'next-steps', 'risks', 'objectives', 'break', 'contact'])
     assert.deepEqual((o.slides[1].content as any).rows, [['Solo', '$4'], ['Family', '$9']])
     assert.equal((o.slides[4].content as any).answer, 2)

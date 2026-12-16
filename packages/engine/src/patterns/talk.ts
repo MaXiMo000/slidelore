@@ -202,9 +202,9 @@ export const contact: Pattern<{ title: string; name: string; lines: { label: str
   fields: { title: 'Closing line (≤ 6 words)', name: 'Who to contact (≤ 5 words)', lines: '2–4 items: label (1–2 words, e.g. "Email") + value (≤ 30 chars)' },
   tags: ['contact', 'get in touch', 'contact us', 'email', 'follow up', 'reach us', 'last slide', 'questions', 'connect'],
   samples: [
-    { title: 'Let us keep talking', name: 'Maya Chen, founder', lines: [{ label: 'Email', value: 'maya@pantry.app' }, { label: 'Web', value: 'pantry.app' }, { label: 'Phone', value: '+1 415 555 0142' }] },
-    { title: 'Questions after class?', name: 'Mr Okafor', lines: [{ label: 'Email', value: 'okafor@millroad.school' }, { label: 'Office hours', value: 'Tuesdays, 3 to 4 pm' }] },
-    { title: 'We are here to help', name: 'The Operations team', lines: [{ label: 'Email', value: 'ops@northwind.com' }, { label: 'Chat', value: '#ops-help' }, { label: 'Intranet', value: 'northwind.com/ops' }, { label: 'Phone', value: 'extension 4400' }] },
+    { title: 'Let us keep talking', name: 'Maya Chen, founder', lines: [{ label: 'Email', value: 'maya@pantry.example' }, { label: 'Web', value: 'pantry.example' }, { label: 'Phone', value: '+1 415 555 0142' }] },
+    { title: 'Questions after class?', name: 'Mr Okafor', lines: [{ label: 'Email', value: 'okafor@millroad.example' }, { label: 'Office hours', value: 'Tuesdays, 3 to 4 pm' }] },
+    { title: 'We are here to help', name: 'The Operations team', lines: [{ label: 'Email', value: 'ops@northwind.example' }, { label: 'Chat', value: '#ops-help' }, { label: 'Intranet', value: 'northwind.example/ops' }, { label: 'Phone', value: 'extension 4400' }] },
   ],
   layout: (c, s) => {
     const m = s.margin
