@@ -1,0 +1,5 @@
+export * from './spec.ts'
+export { patterns } from './patterns/index.ts'
+export { styles } from './styles/index.ts'
+export { renderHTML, fontsOf, SLIDE_CSS, PREVIEW_STEP_GAP } from './render/html.ts'
+export { renderPPTX } from './render/pptx.ts'

@@ -1,0 +1,26 @@
+# Internal notes, plans, scratch
+.dev/
+
+# AI assistant files stay local
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+.wrangler/
+coverage/
+*.tsbuildinfo
+
+# Generated media and exports
+out/
+*.pptx
+!packages/engine/test/fixtures/*.pptx
+
+# Env and OS
+.env
+.env.*
+!.env.example
+.DS_Store

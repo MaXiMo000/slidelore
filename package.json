@@ -1,0 +1,10 @@
+{
+  "name": "slidelore-monorepo",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test 'packages/*/test/**/*.test.ts'"
+  }
+}
