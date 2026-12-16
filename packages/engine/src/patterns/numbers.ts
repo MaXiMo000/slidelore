@@ -86,7 +86,7 @@ export const beforeAfter: Pattern<{ kicker: string; title: string; before: { val
       label('after-tag', 'tag', { x: right, y: top, w: half, h: 40 }, 'After', s, {}, step(s, 2, 0)),
       display('after-value', 'value', { x: right, y: top + 50, w: half, h: 220 }, c.after.value, s, 190, { color: s.color.accentText, upper: false, lineHeight: 1, fit: { min: 100 } }, step(s, 2, 1)),
       strong('after-label', 'label', { x: right, y: top + 290, w: half, h: 60 }, c.after.label, s, 36, { weight: 400 }, step(s, 2, 2)),
-      body('note', 'note', { x: m, y: top + 400, w: 1300, h: 80 }, c.note, s, 32, {}, step(s, 3)),
+      body('note', 'note', { x: m, y: top + 400, w: 1300, h: 100 }, c.note, s, 32, {}, step(s, 3)),
     ]
   },
 }

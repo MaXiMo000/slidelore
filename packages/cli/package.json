@@ -1,0 +1,11 @@
+{
+  "name": "slidelore",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "slidelore": "./src/cli.ts"
+  },
+  "dependencies": {
+    "@slidelore/engine": "*"
+  }
+}

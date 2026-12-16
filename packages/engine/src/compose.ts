@@ -1,5 +1,8 @@
 import { patternById } from './patterns/index.ts'
 import { styleById, styles } from './styles/index.ts'
+import { fitSpec, type Measure } from './fit.ts'
+import { lintSpec } from './lint.ts'
+import { parseOutline } from './outline.ts'
 import { build, type Pattern, type Spec, type Style } from './spec.ts'
 
 /** One slide request: a pattern id and content shaped like that pattern's samples. */
@@ -43,4 +46,26 @@ export function compose(slides: SlideInput[], styleId: string): Spec[] {
     const spec = build(p, style, contentFor(p, sl.content))
     return sl.notes ? { ...spec, notes: String(sl.notes).slice(0, 4000) } : spec
   })
+}
+
+export type DeckRequest = { style?: string; title?: string; slides?: SlideInput[]; outline?: string }
+
+/**
+ * Resolves a deck request (slides or a Markdown outline) into specs. With a measurer the specs are
+ * fitted and linted; without one (e.g. on a server with no fonts) they are fitted later by the viewer.
+ */
+export function composeDeck(req: DeckRequest, measure?: Measure): { title: string; style: string; specs: Spec[]; issues: string[] } {
+  const outline = req.outline ? parseOutline(req.outline) : undefined
+  const slides = req.slides?.length ? req.slides : outline?.slides ?? []
+  const style = req.style || outline?.style || styles[0].id
+  const title = (req.title || outline?.title || 'Untitled deck').slice(0, 120)
+  const raw = compose(slides, style)
+  if (!measure) return { title, style, specs: raw, issues: [] }
+  const issues: string[] = []
+  const specs = raw.map((spec, i) => {
+    const fitted = fitSpec(spec, measure)
+    for (const issue of lintSpec(fitted.spec, fitted.overflow)) issues.push(`Slide ${i + 1} (${slides[i].pattern}): ${issue.message}`)
+    return fitted.spec
+  })
+  return { title, style, specs, issues }
 }

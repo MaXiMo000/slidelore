@@ -65,11 +65,13 @@ export const twoOptions: Pattern<{ kicker: string; title: string; left: Side; ri
         label(`label-${n}`, 'label', { x: x + pad, y: top + pad, w: w - 2 * pad, h: 40 }, side.label + (picked ? '  ·  Recommended' : ''), s, { color: picked ? s.color.accentText : s.color.muted }, step(s, n, 1)),
         strong(`heading-${n}`, 'heading', { x: x + pad, y: top + pad + 60, w: w - 2 * pad, h: 70 }, side.heading, s, 52, {}, step(s, n, 2)),
       )
-      side.points.slice(0, 4).forEach((p, j) => {
-        const y = top + pad + 170 + j * 70
+      const pts = side.points.slice(0, 4)
+      const rowH = Math.min(100, (cardH - pad * 2 - 170) / Math.max(pts.length, 1))
+      pts.forEach((p, j) => {
+        const y = top + pad + 170 + j * rowH
         els.push(
           ellipse(`dot-${n}-${j + 1}`, 'bullet', { x: x + pad, y: y + 16, w: 14, h: 14 }, { fill: picked ? s.color.accent : s.color.muted }, step(s, n, 3 + j)),
-          body(`point-${n}-${j + 1}`, 'point', { x: x + pad + 36, y, w: w - 2 * pad - 36, h: 60 }, p, s, 34, { color: s.color.ink }, step(s, n, 3 + j)),
+          body(`point-${n}-${j + 1}`, 'point', { x: x + pad + 36, y, w: w - 2 * pad - 36, h: rowH - 6 }, p, s, 34, { color: s.color.ink }, step(s, n, 3 + j)),
         )
       })
     })

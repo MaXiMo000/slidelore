@@ -1,7 +1,7 @@
 import { contrast } from './color.ts'
 import { H, W, type Box, type Element, type Spec, type TextEl } from './spec.ts'
 
-export type Issue = { rule: 'overflow' | 'out-of-bounds' | 'text-overlap' | 'contrast' | 'tiny-text'; ids: string[]; message: string }
+export type Issue = { rule: 'overflow' | 'out-of-bounds' | 'text-overlap' | 'contrast' | 'tiny-text' | 'small-text'; ids: string[]; message: string }
 
 /** The box the text actually occupies after fitting (height of its lines, placed by valign). */
 export function textExtent(el: TextEl): Box {
@@ -50,6 +50,11 @@ export function lintSpec(spec: Spec, overflow: string[] = []): Issue[] {
     if (ratio < (large ? 3 : 4.5)) issues.push({ rule: 'contrast', ids: [a.id], message: `"${a.id}" contrast ${ratio.toFixed(2)}:1 is below ${large ? 3 : 4.5}:1` })
     if (a.style.size < 24) issues.push({ rule: 'tiny-text', ids: [a.id], message: `"${a.id}" is ${a.style.size}px (${a.style.size / 2}pt), too small to read when projected` })
   }
+  // Same bar as the deck doctor: sentences must be 16 pt (32 px) or larger; short labels may be smaller.
+  const count = (t: TextEl) => t.text.split(/\s+/).filter(Boolean).length
+  const small = texts.filter((t) => t.style.size < 32 && !t.style.upper && !DECOR.has(t.role) && count(t) >= 4)
+  const smallWords = small.reduce((n, t) => n + count(t), 0)
+  if (smallWords > 8) issues.push({ rule: 'small-text', ids: small.map((t) => t.id), message: `${smallWords} words are below 16 pt (${small.map((t) => t.id).join(', ')})` })
   return issues
 }
 

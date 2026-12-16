@@ -40,15 +40,18 @@ function textCss(t: TextStyle): string {
 
 const paint = (fill?: string, stroke?: Stroke) => [fill ? `background:${fill}` : '', stroke ? `border:${stroke.width}px solid ${stroke.color}` : ''].filter(Boolean).join(';') || 'background:none'
 
-function elementHTML(el: Element, spec: Spec): string {
+function elementHTML(el: Element, spec: Spec, present: boolean): string {
   const { x, y, w, h } = el.box
   const pos = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`
   let cls = 'sl-el'
   let anim = ''
   if (el.anim) {
-    const delay = el.anim.step * PREVIEW_STEP_GAP + (el.anim.order ?? 0) * spec.motion.stagger
+    // Previews play every step on a timer; presenting plays one step per click.
+    const order = (el.anim.order ?? 0) * spec.motion.stagger
+    const delay = present ? order : el.anim.step * PREVIEW_STEP_GAP + order
     cls += ` sl-anim sl-${el.anim.effect}`
     anim = `;animation-duration:${spec.motion.duration}ms;animation-delay:${delay}ms`
+    if (present) cls += `" data-step="${el.anim.step}`
   }
   switch (el.kind) {
     case 'text':
@@ -65,8 +68,8 @@ function elementHTML(el: Element, spec: Spec): string {
 }
 
 /** Slide as an HTML string at native 1920×1080; scale it with CSS transform where shown. */
-export function renderHTML(spec: Spec, opts: { play?: boolean } = {}): string {
-  const inner = spec.elements.map((el) => elementHTML(el, spec)).join('')
+export function renderHTML(spec: Spec, opts: { play?: boolean; present?: boolean } = {}): string {
+  const inner = spec.elements.map((el) => elementHTML(el, spec, !!opts.present)).join('')
   return `<div class="sl-slide${opts.play ? ' sl-play' : ''}" style="background:${spec.bg}">${inner}</div>`
 }
 

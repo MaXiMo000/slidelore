@@ -38,7 +38,10 @@ function slideFindings(slide: DeckSlide, deck: Deck): Finding[] {
   // Short labels and captions may be small; sentences the audience must read may not.
   const runs = texts.flatMap((e) => e.runs)
   const smallest = Math.min(...runs.map((r) => r.size), Infinity)
-  const smallWords = words(runs.filter((r) => r.size < 16).map((r) => r.text).join(' '))
+  const smallWords = texts.reduce((n, e) => {
+    const text = e.runs.filter((r) => r.size < 16).map((r) => r.text).join(' ')
+    return words(text) >= 4 ? n + words(text) : n
+  }, 0)
   if (smallest < 10) add('tiny-text', 'error', `Text as small as ${smallest} pt cannot be read from the back of a room`, 'Use 18 pt or larger, and move details to speaker notes or a handout.')
   else if (smallWords > 8) add('tiny-text', 'warning', `${smallWords} words are set below 16 pt, hard to read when projected`, 'Use 16 pt or larger (18 pt+ is better) for anything the audience must read; keep small type for short labels.')
 

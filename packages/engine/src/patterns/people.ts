@@ -52,7 +52,7 @@ export const team: Pattern<{ kicker: string; title: string; people: { name: stri
         display(`initials-${n}`, 'initials', { x, y: top + d / 2 - 36, w: d, h: 72 }, initials(p.name), s, 56, { align: 'center', upper: false, lineHeight: 1.2, color: s.color.accentText, fit: { min: 40 } }, step(s, n, 1)),
         strong(`name-${n}`, 'name', { x, y: top + d + 40, w, h: 56 }, p.name, s, 40, {}, step(s, n, 2)),
         label(`role-${n}`, 'role', { x, y: top + d + 104, w, h: 36 }, p.role, s, {}, step(s, n, 3)),
-        body(`note-${n}`, 'note', { x, y: top + d + 152, w, h: 100 }, p.note, s, 30, {}, step(s, n, 4)),
+        body(`note-${n}`, 'note', { x, y: top + d + 152, w, h: 100 }, p.note, s, 32, {}, step(s, n, 4)),
       )
     })
     return els
