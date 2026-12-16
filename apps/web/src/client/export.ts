@@ -1,5 +1,5 @@
 // Downloads, done entirely in the browser: nothing is uploaded.
-import { fontFaces, renderDeckHTML, styleById, type DeckRequest, type Spec } from '@slidelore/engine/core'
+import { extFile, fontFaceRules, fontFaces, renderDeckHTML, styleById, type DeckRequest, type Spec } from '@slidelore/engine/core'
 import { to } from '../lib/url.ts'
 
 export function download(name: string, data: BlobPart, type: string): void {
@@ -21,13 +21,14 @@ export async function downloadPPTX(specs: Spec[], title: string): Promise<void> 
 
 async function embeddedFonts(styleId: string): Promise<string> {
   const faces = fontFaces([styleById(styleId)!])
-  const rules = await Promise.all(faces.map(async (f) => {
-    const buf = new Uint8Array(await (await fetch(to(`/fonts/${f.file}`))).arrayBuffer())
+  const files = faces.flatMap((f) => [f.file, extFile(f.file)])
+  const data = new Map(await Promise.all(files.map(async (file) => {
+    const buf = new Uint8Array(await (await fetch(to(`/fonts/${file}`))).arrayBuffer())
     let bin = ''
     for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
-    return `@font-face{font-family:'${f.family}';font-weight:${f.weight};font-style:${f.italic ? 'italic' : 'normal'};src:url(data:font/woff2;base64,${btoa(bin)}) format('woff2')}`
-  }))
-  return rules.join('')
+    return [file, `data:font/woff2;base64,${btoa(bin)}`] as const
+  })))
+  return fontFaceRules(faces, (file) => data.get(file)!)
 }
 
 export async function downloadHTML(specs: Spec[], title: string, styleId: string): Promise<void> {

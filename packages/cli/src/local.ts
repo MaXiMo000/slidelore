@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { basename, extname, join, resolve } from 'node:path'
-import { checkDeck, CITE, composeDeck, fontFaces, readPPTX, renderDeckHTML, renderPPTX, styleById, type DeckRequest, type Spec } from '@slidelore/engine'
+import { checkDeck, CITE, composeDeck, extFile, fontFaceRules, fontFaces, readPPTX, renderDeckHTML, renderPPTX, styleById, type DeckRequest, type Spec } from '@slidelore/engine'
 import type { Backend } from '@slidelore/engine/mcp'
 import { FONTS_DIR, nodeMeasure } from '@slidelore/engine/node'
 
@@ -21,12 +21,10 @@ export async function writeUnique(path: string, data: Uint8Array | string): Prom
 
 /** @font-face rules with embedded data URLs, so an HTML deck works offline. */
 export async function embeddedFonts(styleId: string): Promise<string> {
-  const style = styleById(styleId)!
-  const rules = await Promise.all(fontFaces([style]).map(async (f) => {
-    const data = (await readFile(join(FONTS_DIR, f.file))).toString('base64')
-    return `@font-face{font-family:'${f.family}';font-weight:${f.weight};font-style:${f.italic ? 'italic' : 'normal'};src:url(data:font/woff2;base64,${data}) format('woff2')}`
-  }))
-  return rules.join('')
+  const faces = fontFaces([styleById(styleId)!])
+  const files = faces.flatMap((f) => [f.file, extFile(f.file)])
+  const data = new Map(await Promise.all(files.map(async (file) => [file, `data:font/woff2;base64,${(await readFile(join(FONTS_DIR, file))).toString('base64')}`] as const)))
+  return fontFaceRules(faces, (file) => data.get(file)!)
 }
 
 export function buildDeck(req: DeckRequest) {

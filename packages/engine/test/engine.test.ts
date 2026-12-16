@@ -63,6 +63,30 @@ describe('compose and normalize', () => {
   })
 })
 
+describe('languages', () => {
+  it('wraps Chinese and Japanese between characters and measures scripts the fonts lack', () => {
+    for (const idea of ['我们在不增加人手的情况下把收入翻了一番，并且客户满意度创下新高', '私たちは人員を増やさずに売上を二倍にし、顧客満足度も過去最高になりました']) {
+      const [spec] = compose([{ pattern: 'key-idea', content: { kicker: 'T', idea, note: '' } }], 'night-editorial')
+      const { spec: fitted, overflow } = fitSpec(spec, measure)
+      const el = fitted.elements.find((e) => e.id === 'idea') as TextEl
+      assert.deepEqual(overflow, [])
+      assert.ok(el.lines!.length >= 2 && el.lines!.every((l) => l.length <= 16), el.lines!.join(' | '))
+    }
+  })
+  it('keeps the original casing when upper-cased headlines are balanced across lines', () => {
+    const [spec] = compose([{ pattern: 'title', content: { kicker: 'K', title: 'Zażółć gęślą jaźń in eleven weeks flat', subtitle: '' } }], 'swiss-paper')
+    const el = fitSpec(spec, measure).spec.elements.find((e) => e.id === 'title') as TextEl
+    assert.equal(el.lines!.join(' '), 'Zażółć gęślą jaźń in eleven weeks flat')
+  })
+  it('sets right-to-left text from the right in HTML and PowerPoint', async () => {
+    const [spec] = compose([{ pattern: 'key-idea', content: { kicker: 'T', idea: 'ضاعفنا الإيرادات دون توظيف أشخاص جدد', note: '' } }], 'gallery')
+    const fitted = fitSpec(spec, measure).spec
+    assert.match(renderHTML(fitted), /dir="auto"/)
+    const zip = await JSZip.loadAsync(await renderPPTX([fitted]))
+    assert.match(await zip.file('ppt/slides/slide1.xml')!.async('string'), /rtl="1"/)
+  })
+})
+
 describe('agent guide', () => {
   it('names every layout in the Claude Code skill', () => {
     const skill = readFileSync(new URL('../../../plugin/skills/slidelore/SKILL.md', import.meta.url), 'utf8')

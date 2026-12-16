@@ -1,0 +1,52 @@
+---
+import { to } from '../lib/url.ts'
+import Base from '../layouts/Base.astro'
+import { patterns, styles } from '../lib/library.ts'
+
+const REPO = 'https://github.com/MaXiMo000/slidelore'
+// Plain-text answers feed the structured data; the page shows the same words.
+const faqs: { q: string; a: string }[] = [
+  { q: 'Is Slidelore free?', a: `Yes. All ${patterns.length} layouts in all ${styles.length} looks are free, with no account, no watermark and no usage limit. The code is open source under the MIT licence.` },
+  { q: 'Can I use the slides for work, clients or a business?', a: 'Yes. The MIT licence allows commercial use, and every font is an open-licence Google Font, so you can present, share and sell work made with Slidelore.' },
+  { q: 'Does it work with PowerPoint, Keynote and Google Slides?', a: 'Yes. Downloads are standard .pptx files with real, editable text, shapes and native charts. Google Slides has every font built in; for PowerPoint and Keynote, install the free Google Fonts named on each slide page, or the text falls back to a similar font.' },
+  { q: 'Is anything I type or upload sent to a server?', a: 'No. Slides are built in your browser, and the deck checker reads your .pptx file on your own device. Nothing is stored unless you create a share link. There are no accounts, no cookies and no tracking.' },
+  { q: 'Which languages work?', a: 'Any language. Latin-alphabet languages, including Polish, Czech, Turkish and Romanian letters, use the look’s own fonts. Chinese, Japanese, Korean, Hindi, Arabic, Hebrew and other scripts use your device’s fonts, wrap correctly, and right-to-left text reads from the right.' },
+  { q: 'Do the build animations play in PowerPoint?', a: 'Slidelore writes them as native PowerPoint animations that play on click. Keynote and Google Slides convert or simplify some of them when they open the file; the HTML presentation always plays them.' },
+  { q: 'Can I add my own photos or logos?', a: 'Not inside Slidelore yet. Download the slide and add pictures in PowerPoint, Keynote or Google Slides, where everything stays editable.' },
+  { q: 'Can my AI assistant use Slidelore?', a: 'Yes. Connect the free MCP server to Claude, Cursor, VS Code, Codex or another assistant, then ask for a presentation and add “use slidelore”. Setup takes a minute.' },
+  { q: 'How do I report a problem or ask for a layout?', a: 'Open an issue on GitHub. Layout requests are welcome, and security problems can be reported privately.' },
+]
+const ld = {
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+}
+---
+<Base title="Questions about Slidelore | Slidelore" description="Is Slidelore free? Can I use it commercially? Does it work with PowerPoint, Keynote and Google Slides? Which languages work? Answers to common questions." jsonLd={ld}>
+  <div class="wrap faq">
+    <header class="page-head">
+      <h1>Questions</h1>
+      <p class="lede">What people ask before they use Slidelore for something that matters.</p>
+    </header>
+    <dl class="faq-list">
+      {faqs.map((f) => (
+        <div class="item">
+          <dt>{f.q}</dt>
+          <dd>
+            {f.a}
+            {f.q.startsWith('Can my AI') && <> <a href={to('/ai')}>Set it up</a>.</>}
+            {f.q.startsWith('How do I report') && <> <a href={`${REPO}/issues`}>Issues on GitHub</a>.</>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</Base>
+
+<style>
+  .faq { padding-block: 2.5rem 5rem; display: grid; gap: 2.5rem; max-width: 56rem; }
+  .page-head { display: grid; gap: .8rem; }
+  .faq-list { margin: 0; display: grid; }
+  .item { padding-block: 1.4rem; border-top: 1px solid var(--line); display: grid; gap: .5rem; }
+  .item dt { font-size: var(--step-1); font-weight: 650; letter-spacing: -0.01em; }
+  .item dd { margin: 0; color: var(--muted); max-width: 64ch; }
+</style>

@@ -1,5 +1,7 @@
 ---
 import { to } from '../lib/url.ts'
+// Share links are stored by the hosted API (Cloudflare Worker), listed once PUBLIC_MCP_URL is set.
+const hosted = !!import.meta.env.PUBLIC_MCP_URL
 import Base from '../layouts/Base.astro'
 import Swatches from '../components/Swatches.astro'
 
@@ -176,7 +178,7 @@ Week 24
             <button class="btn primary" type="button" data-pptx>Download PowerPoint</button>
             <button class="btn" type="button" data-html>Download HTML</button>
             <button class="btn" type="button" data-present>Present</button>
-            <button class="btn" type="button" data-share>Share link</button>
+            {hosted && <button class="btn" type="button" data-share>Share link</button>}
           </div>
           <p class="muted" role="status" aria-live="polite" data-status></p>
         </div>
@@ -252,7 +254,9 @@ Week 24
   action(document.querySelector('[data-html]')!, status, async () => { const d = need(); await downloadHTML(d.specs, d.title, d.style); return 'Downloaded. Open it in a browser and press the right arrow to present.' })
   action(document.querySelector('[data-present]')!, status, async () => { const d = need(); return present(d.specs, d.title) })
 
-  action(document.querySelector('[data-share]')!, status, async () => {
+  // Share links need the hosted API; the button is only rendered when it is deployed.
+  const shareButton = document.querySelector<HTMLButtonElement>('[data-share]')
+  if (shareButton) action(shareButton, status, async () => {
     const d = need()
     const url = await share({ title: d.title, style: d.style, slides: d.slides })
     await navigator.clipboard.writeText(url).catch(() => {})

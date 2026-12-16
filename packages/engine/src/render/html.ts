@@ -31,7 +31,8 @@ function textCss(t: TextStyle, fixedLines: boolean): string {
     `line-height:${t.lineHeight}`,
     `color:${t.color}`,
     t.tracking ? `letter-spacing:${t.tracking}px` : '',
-    `text-align:${t.align ?? 'left'}`,
+    // start/end rather than left/right, so right-to-left text (dir=auto) aligns to its own side.
+    `text-align:${{ left: 'start', center: 'center', right: 'end' }[t.align ?? 'left']}`,
     `justify-content:${justify[t.valign ?? 'top']}`,
     t.italic ? 'font-style:italic' : '',
     t.upper ? 'text-transform:uppercase' : '',
@@ -59,7 +60,7 @@ function elementHTML(el: Element, spec: Spec, present: boolean): string {
   }
   switch (el.kind) {
     case 'text':
-      return `<div class="${cls} sl-text" ${attrs} style="${pos};${textCss(el.style, !!el.lines)}${anim}">${esc(el.lines ? el.lines.join('\n') : el.text)}</div>`
+      return `<div class="${cls} sl-text" dir="auto" ${attrs} style="${pos};${textCss(el.style, !!el.lines)}${anim}">${esc(el.lines ? el.lines.join('\n') : el.text)}</div>`
     case 'rect':
       return `<div class="${cls}" ${attrs} style="${pos};${paint(el.fill, el.stroke, el.opacity)};border-radius:${el.radius ?? 0}px${anim}"></div>`
     case 'ellipse':

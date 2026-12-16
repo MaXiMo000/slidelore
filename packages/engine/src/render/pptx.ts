@@ -3,6 +3,8 @@ import JSZip from 'jszip'
 import type { Element, Spec, Stroke } from '../spec.ts'
 import { animateSlideXml } from './pptx-anim.ts'
 
+const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/
+
 const PX_PER_IN = 144 // 1920 px canvas = 13.333 in wide (LAYOUT_WIDE)
 const inch = (px: number) => px / PX_PER_IN
 const pt = (px: number) => px / 2 // 1920 px canvas = 960 pt wide
@@ -19,7 +21,11 @@ function addElement(pptx: PptxGenJS, slide: PptxGenJS.Slide, el: Element): void 
   switch (el.kind) {
     case 'text': {
       const t = el.style
+      // Arabic, Hebrew and other right-to-left scripts read from the right edge.
+      const rtl = RTL.test(el.text)
+      const align = rtl && (t.align ?? 'left') === 'left' ? 'right' : (t.align ?? 'left')
       slide.addText(el.lines ? el.lines.join('\n') : el.text, {
+        rtlMode: rtl,
         ...at,
         fontFace: t.font,
         fontSize: pt(t.size),
@@ -28,7 +34,7 @@ function addElement(pptx: PptxGenJS, slide: PptxGenJS.Slide, el: Element): void 
         color: hex(t.color),
         lineSpacingMultiple: t.lineHeight,
         charSpacing: t.tracking ? pt(t.tracking) : undefined,
-        align: t.align ?? 'left',
+        align,
         valign: t.valign ?? 'top',
         margin: 0,
         fit: 'none',

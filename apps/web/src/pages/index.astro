@@ -36,6 +36,7 @@ const ld = {
           <a class="btn primary" href={to('/library')}>Find a slide</a>
           <a class="btn" href={to('/build')}>Build a whole deck</a>
         </div>
+        <p class="promise">Free and open source. No account, and nothing you type leaves your browser.</p>
       </div>
     </div>
 
@@ -202,6 +203,7 @@ const ld = {
   .theatre-head h1 { max-width: 13ch; }
   .theatre-intro { display: grid; gap: 1.3rem; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .promise { color: var(--muted); font-size: .92rem; }
 
   .cinema { position: relative; margin: 0; display: grid; justify-items: center; padding-inline: var(--gutter); isolation: isolate; }
   .screen-wrap { position: relative; width: min(100%, 1120px); border-radius: 6px; box-shadow: 0 0 0 1px rgb(255 255 255 / .07), 0 0 110px -18px color-mix(in srgb, var(--beam) 42%, transparent), 0 50px 120px -50px rgb(0 0 0 / .95); }

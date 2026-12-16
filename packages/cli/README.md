@@ -1,6 +1,6 @@
 # slidelore
 
-Designed, animated, editable slide decks for people and AI assistants. This package is the [Slidelore](https://maximo000.github.io/slidelore) command line and MCP server: search 100 proven slide layouts, compose PowerPoint decks from an outline in 48 looks, and check any `.pptx` for readability problems. Everything runs locally; nothing is uploaded.
+Designed, animated, editable slide decks for people and AI assistants. This package is the [Slidelore](https://maximo000.github.io/slidelore) command line and MCP server: search 100 proven slide layouts, compose PowerPoint decks from an outline in 64 looks, and check any `.pptx` for readability problems. Everything runs locally; nothing is uploaded.
 
 <!-- mcp-name: io.github.MaXiMo000/slidelore -->
 

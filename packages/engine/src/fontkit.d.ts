@@ -3,6 +3,7 @@ declare module 'fontkit' {
   export interface Font {
     unitsPerEm: number
     layout(text: string): { advanceWidth: number }
+    hasGlyphForCodePoint(codePoint: number): boolean
   }
   export function openSync(path: string): Font
 }

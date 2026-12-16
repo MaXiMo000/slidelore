@@ -11,17 +11,28 @@ function asIs(text: string, width: (s: string) => number): Wrapped {
   return { lines: ls, widest: Math.max(0, ...ls.map(width)) }
 }
 
+// Chinese, Japanese and Korean have no spaces between words: a line may break between any two of these characters.
+const CJK = '\\u1100-\\u11FF\\u2E80-\\u2FFF\\u3040-\\u30FF\\u3100-\\u31FF\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uAC00-\\uD7AF\\uF900-\\uFAFF\\uFF00-\\uFFEF'
+const UNIT = new RegExp(`[${CJK}][\\u3000-\\u303F\\uFF01-\\uFF0F\\uFF1A-\\uFF20、。，！？）」』】]*|[^${CJK}]+`, 'gu')
+
+type Token = { text: string; space: boolean }
+
+/** Break opportunities: words, plus single CJK characters (closing punctuation stays with the character before it). */
+function tokens(para: string): Token[] {
+  return para.split(/\s+/).filter(Boolean).flatMap((word) => (word.match(UNIT) ?? [word]).map((text, i) => ({ text, space: i === 0 })))
+}
+
 function wrap(text: string, maxW: number, width: (s: string) => number): Wrapped {
   const lines: string[] = []
   let widest = 0
   const push = (l: string) => { lines.push(l); widest = Math.max(widest, width(l)) }
   for (const para of text.split('\n')) {
     let line = ''
-    for (const word of para.split(/\s+/).filter(Boolean)) {
-      const next = line ? `${line} ${word}` : word
+    for (const t of tokens(para)) {
+      const next = line ? `${line}${t.space ? ' ' : ''}${t.text}` : t.text
       if (!line || width(next) <= maxW) { line = next; continue }
       push(line)
-      line = word
+      line = t.text
     }
     push(line)
   }
@@ -69,11 +80,11 @@ function balance(text: string, maxW: number, count: number, width: (s: string) =
   return best
 }
 
-/** Re-applies the original casing to lines wrapped from upper-cased text (word counts match). */
+/** Re-applies the original casing to lines wrapped from upper-cased text (the break opportunities match). */
 function restoreCase(original: string, upperLines: string[]): string[] {
-  const words = original.split(/\s+/).filter(Boolean)
+  const src = original.split('\n').flatMap(tokens)
   let i = 0
-  return upperLines.map((l) => l.split(' ').map(() => words[i++]).join(' '))
+  return upperLines.map((l) => tokens(l).map((t, j) => `${j && t.space ? ' ' : ''}${src[i++]?.text ?? t.text}`).join(''))
 }
 
 /** Fits every text element of a spec; returns the ids that still overflow at their minimum size. */
