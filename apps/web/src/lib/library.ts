@@ -1,8 +1,11 @@
 // Build-time helpers: every slide on the site is pre-rendered with real font metrics.
 import { build, fitSpec, headlineOf, patternById, patterns, renderHTML, styleById, styles, type Intent, type Pattern, type Spec, type Style } from '@slidelore/engine/core'
 import { nodeMeasure } from '@slidelore/engine/node'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
 
-const measure = nodeMeasure()
+// Resolve the engine's fonts through the package, not the bundled chunk's location.
+const measure = nodeMeasure(join(dirname(createRequire(import.meta.url).resolve('@slidelore/engine/package.json')), 'fonts'))
 const cache = new Map<string, Spec>()
 
 export function fitted(patternId: string, styleId: string, content?: unknown, key = '0'): Spec {

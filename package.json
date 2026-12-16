@@ -33,6 +33,7 @@
     "@fontsource/syne": "^5.3.1",
     "@fontsource/work-sans": "^5.3.1",
     "@types/node": "^26.6.12",
+    "cookie": "^2.0.2",
     "typescript": "^7.0.2"
   }
 }

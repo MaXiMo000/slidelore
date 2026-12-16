@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro'
+import Mount from '../components/Mount.astro'
+---
+<Base title="Slide not found | Slidelore" description="This page does not exist.">
+  <div class="wrap lost">
+    <Mount pattern="question" style="keynote-black" href="/library" label={false} />
+    <div>
+      <h1>This slide is missing from the tray</h1>
+      <p class="lede">The address may be mistyped, or the page has moved.</p>
+      <p class="actions"><a class="btn primary" href="/library">Browse the library</a> <a class="btn" href="/">Go home</a></p>
+    </div>
+  </div>
+</Base>
+<script>
+  import { scale } from '../client/stage.ts'
+  scale()
+</script>
+<style>
+  .lost { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: center; padding-block: 5rem; }
+  .lost > div { display: grid; gap: 1rem; }
+  .actions { display: flex; gap: .7rem; flex-wrap: wrap; }
+  @media (max-width: 800px) { .lost { grid-template-columns: 1fr; } }
+</style>

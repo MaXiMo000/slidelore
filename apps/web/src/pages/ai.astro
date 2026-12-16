@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro'
+import { TOOL_DOCS } from '@slidelore/engine/core'
+
+const remote = new URL('/mcp', Astro.site).href
+const clients: { name: string; how: string; code: string }[] = [
+  { name: 'Claude Code', how: 'Run once in your terminal:', code: 'claude mcp add slidelore -- npx -y slidelore mcp' },
+  { name: 'Claude (web and desktop)', how: 'Settings, Connectors, Add custom connector, then paste:', code: remote },
+  { name: 'ChatGPT', how: 'Settings, Apps and Connectors, add a custom connector (developer mode), then paste:', code: remote },
+  { name: 'Cursor', how: 'Add to .cursor/mcp.json:', code: '{\n  "mcpServers": {\n    "slidelore": { "command": "npx", "args": ["-y", "slidelore", "mcp"] }\n  }\n}' },
+  { name: 'VS Code and Copilot', how: 'Add to .vscode/mcp.json:', code: '{\n  "servers": {\n    "slidelore": { "command": "npx", "args": ["-y", "slidelore", "mcp"] }\n  }\n}' },
+  { name: 'Codex CLI', how: 'Add to ~/.codex/config.toml:', code: '[mcp_servers.slidelore]\ncommand = "npx"\nargs = ["-y", "slidelore", "mcp"]' },
+  { name: 'Gemini CLI', how: 'Add to ~/.gemini/settings.json:', code: '{\n  "mcpServers": {\n    "slidelore": { "command": "npx", "args": ["-y", "slidelore", "mcp"] }\n  }\n}' },
+]
+const ld = {
+  '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Slidelore MCP server', applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, url: new URL('/ai', Astro.site).href,
+  description: 'Free MCP server that lets AI assistants find proven slide layouts and build designed, editable PowerPoint decks.',
+}
+---
+<Base title="Slidelore for AI assistants: free MCP server for slides | Slidelore" description="Connect Claude, ChatGPT, Cursor, Codex or Copilot to Slidelore. Your assistant finds the right layout for each slide and builds a designed, editable PowerPoint deck. Free, no account." jsonLd={ld}>
+  <div class="wrap ai-page">
+    <header class="a-head">
+      <h1>Slidelore for AI assistants</h1>
+      <p class="lede">Assistants are good at writing what a slide should say and bad at making it look good. Connect Slidelore and they pick a proven layout for every slide, then hand back a deck you can edit. Free, no account, no API key.</p>
+      <p class="say">Then ask for any presentation and add <strong>“use slidelore”</strong>.</p>
+    </header>
+
+    <section aria-labelledby="connect"><h2 id="connect">Connect your assistant</h2>
+      <div class="clients">
+        {clients.map((c) => (
+          <article class="client">
+            <h3>{c.name}</h3>
+            <p class="muted">{c.how}</p>
+            <div class="code"><pre><code>{c.code}</code></pre><button class="btn small" type="button" data-copy>Copy</button></div>
+          </article>
+        ))}
+      </div>
+      <p class="muted">The local server (npx) writes .pptx files straight to your project. The hosted server at {remote} returns links where you preview and download each deck.</p>
+    </section>
+
+    <section aria-labelledby="tools"><h2 id="tools">What your assistant can do</h2>
+      <dl class="tools">{Object.entries(TOOL_DOCS).map(([name, doc]) => <div><dt><code>{name}</code></dt><dd>{doc}</dd></div>)}</dl>
+    </section>
+
+    <section aria-labelledby="always"><h2 id="always">Make it the default</h2>
+      <p>Add this line to your CLAUDE.md, AGENTS.md or custom instructions, and your assistant reaches for Slidelore whenever you ask for slides:</p>
+      <div class="code"><pre><code>When asked for slides, a deck or a presentation, use the Slidelore MCP: search_slides for each slide's purpose, then compose_deck in one style.</code></pre><button class="btn small" type="button" data-copy>Copy</button></div>
+    </section>
+
+    <section aria-labelledby="cli"><h2 id="cli">From the command line</h2>
+      <div class="code"><pre><code>npx slidelore search "show revenue growth"
+npx slidelore compose outline.md --style keynote-black --html deck.html
+npx slidelore check deck.pptx</code></pre></div>
+    </section>
+
+    <section aria-labelledby="machines"><h2 id="machines">For crawlers and developers</h2>
+      <ul class="links">
+        <li><a href="/llms.txt">/llms.txt</a>: a short map of the library for language models</li>
+        <li><a href="/llms-full.txt">/llms-full.txt</a>: every layout with its fields and examples</li>
+        <li><a href="/library.json">/library.json</a>: the whole library as JSON</li>
+        <li>Every slide and layout page has a Markdown twin: add <code>.md</code> to the address, like <a href="/m/big-number/gallery.md">/m/big-number/gallery.md</a></li>
+        <li>REST: <code>GET /v1/search?q=…</code>, <code>GET /v1/patterns</code>, <code>GET /v1/styles</code>, <code>POST /v1/compose</code></li>
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(b.parentElement!.querySelector('code')!.textContent!)
+    b.textContent = 'Copied'
+    setTimeout(() => (b.textContent = 'Copy'), 1600)
+  }))
+</script>
+
+<style>
+  .ai-page { padding-block: 2.5rem 5rem; display: grid; gap: 3rem; max-width: 64rem; }
+  .ai-page section { padding: 0; display: grid; gap: 1rem; }
+  .ai-page h2 { font-size: var(--step-3); }
+  .a-head { display: grid; gap: 1rem; }
+  .say { font-size: var(--step-1); }
+  .clients { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 1.2rem; }
+  .client { display: grid; gap: .5rem; align-content: start; }
+  .client h3 { font-size: var(--step-1); }
+  .code { position: relative; }
+  .code pre { padding-right: 5.5rem; white-space: pre-wrap; word-break: break-word; }
+  .code .btn { position: absolute; top: .55rem; right: .55rem; }
+  .tools { display: grid; gap: 1rem; margin: 0; }
+  .tools dt code { font-size: 1rem; color: var(--accent); }
+  .tools dd { margin: .2rem 0 0; color: var(--muted); max-width: 70ch; }
+  .links { display: grid; gap: .5rem; padding-left: 1.1rem; margin: 0; }
+</style>

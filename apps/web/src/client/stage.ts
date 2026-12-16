@@ -1,5 +1,5 @@
 // Browser runtime shared by every interactive page: loads slide fonts, fits and renders slides.
-import { build, canvasMeasure, fitSpec, fontFaces, patternById, renderHTML, styleById, type Measure, type Spec } from '@slidelore/engine/core'
+import { build, canvasMeasure, composeDeck, fitSpec, fontFaces, patternById, renderHTML, styleById, type DeckRequest, type Measure, type Spec } from '@slidelore/engine/core'
 
 let measure: Measure | undefined
 const loaded = new Set<string>()
@@ -18,6 +18,9 @@ export function specFor(patternId: string, styleId: string, content?: unknown): 
   const p = patternById(patternId)!
   return fitSpec(build(p, styleById(styleId)!, content ?? p.samples[0]), measure!).spec
 }
+
+/** Composes and fits a whole deck (call ready() for its style first). */
+export const deck = (req: DeckRequest) => composeDeck(req, measure!)
 
 /** Renders a slide into a .screen element; `play` runs its build animation once. */
 export function show(screen: HTMLElement, spec: Spec, play = false): void {

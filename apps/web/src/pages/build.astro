@@ -1,0 +1,169 @@
+---
+import Base from '../layouts/Base.astro'
+import Swatches from '../components/Swatches.astro'
+
+const EXAMPLE = `# Groceries that plan themselves
+Pantry turns a week of meals into one tap at checkout.
+
+## Agenda
+- The problem
+- What we built
+- Traction
+- The ask
+
+## The problem
+Families spend four hours a week deciding what to eat and buy.
+- The same twenty meals on repeat
+- A third of fresh food thrown away
+- Three apps for one shopping trip
+
+## Traction
+- 412 paying teams
+- 131% net revenue retention
+- 2.1% monthly churn
+
+## How it works
+1. Plan: Pantry learns what your family eats
+2. Compare: it finds the cheapest store nearby
+3. Checkout: one tap, delivered tomorrow
+
+## Build it or buy it?
+### Build
+Own every detail
+- Six months of engineering
+- We carry the maintenance
+### Buy (recommended)
+Ship this quarter
+- Live in three weeks
+- Vendor handles upkeep
+
+## Thank you
+Ana Souza · CEO, Pantry
+ana@pantry.example`
+---
+<Base title="Build a deck from an outline | Slidelore" description="Write a plain outline, pick a look, and get a designed, animated deck you can edit in PowerPoint, Keynote or Google Slides. Free, and nothing is uploaded.">
+  <div class="wrap builder">
+    <header class="b-head">
+      <h1>Build a deck</h1>
+      <p class="lede">Write an outline. Each “##” becomes a slide, and Slidelore picks the layout from what you wrote: numbers, steps, dates, two options, a question. Everything happens in your browser.</p>
+    </header>
+
+    <div class="b-grid">
+      <div class="b-input">
+        <div class="field">
+          <label for="outline">Outline</label>
+          <textarea id="outline" rows="26" spellcheck="true">{EXAMPLE}</textarea>
+        </div>
+        <details class="cheats">
+          <summary>How to write the outline</summary>
+          <ul>
+            <li><code># Title</code> starts the deck; the next line becomes the subtitle.</li>
+            <li><code>## Heading</code> starts a slide.</li>
+            <li>Bullets that start with a number (<code>- 412 paying teams</code>) become a big number or stats.</li>
+            <li>Bullets that start with a year or month (<code>- 2024: Launched</code>) become a timeline.</li>
+            <li><code>1. Step: detail</code> becomes a process.</li>
+            <li>Two <code>### groups</code> become a side-by-side choice; add “(recommended)” to one.</li>
+            <li>A heading that ends with “?” becomes a question slide; <code>&gt; quote</code> becomes a quote.</li>
+            <li>Force a layout with <code>pattern: big-number</code> under a heading. <a href="/library">See all layouts</a>.</li>
+          </ul>
+        </details>
+      </div>
+
+      <div class="b-output">
+        <div class="b-tools">
+          <Swatches name="look" selected="night-editorial" legend="Look" />
+          <div class="b-actions">
+            <button class="btn primary" type="button" data-pptx>Download PowerPoint</button>
+            <button class="btn" type="button" data-html>Download HTML</button>
+            <button class="btn" type="button" data-present>Present</button>
+          </div>
+          <p class="muted" role="status" aria-live="polite" data-status></p>
+        </div>
+        <ol class="deck-list" data-deck aria-label="Your slides"></ol>
+        <div class="issues" data-issues hidden></div>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { patternById, renderDeckHTML, renderHTML, styleById } from '@slidelore/engine/core'
+  import { action, downloadHTML, downloadPPTX } from '../client/export.ts'
+  import { deck, ready, scale } from '../client/stage.ts'
+
+  const area = document.getElementById('outline') as HTMLTextAreaElement
+  const list = document.querySelector<HTMLOListElement>('[data-deck]')!
+  const status = document.querySelector<HTMLElement>('[data-status]')!
+  const issues = document.querySelector<HTMLElement>('[data-issues]')!
+  const fromUrl = new URLSearchParams(location.search).get('style')
+  let style = fromUrl && styleById(fromUrl) ? fromUrl : 'night-editorial'
+  document.querySelector<HTMLInputElement>(`input[name="look"][value="${style}"]`)!.checked = true
+  const saved = localStorage.getItem('slidelore.outline')
+  if (saved) area.value = saved
+
+  let current: ReturnType<typeof deck> | null = null
+
+  function render() {
+    try {
+      current = deck({ outline: area.value, style })
+      status.textContent = `${current.specs.length} slides`
+      list.replaceChildren(...current.specs.map((spec, i) => {
+        const li = document.createElement('li')
+        const name = patternById(current!.slides[i].pattern)?.name
+        li.innerHTML = `<div class="mount"><div class="screen" data-screen>${renderHTML(spec)}</div><span class="mount-label"><span>${i + 1}</span><span></span></span></div>`
+        if (name) li.querySelector('.mount-label span:last-child')!.textContent = name
+        return li
+      }))
+      scale(list)
+      issues.hidden = !current.issues.length
+      issues.innerHTML = current.issues.length ? `<h2>Worth a look</h2><ul>${current.issues.map((x) => `<li>${x.replace(/[<>&]/g, '')}</li>`).join('')}</ul>` : ''
+    } catch (e) {
+      current = null
+      status.textContent = (e as Error).message
+      list.replaceChildren()
+    }
+  }
+
+  let timer = 0
+  area.addEventListener('input', () => {
+    clearTimeout(timer)
+    timer = window.setTimeout(() => { localStorage.setItem('slidelore.outline', area.value); render() }, 250)
+  })
+  document.querySelectorAll<HTMLInputElement>('input[name="look"]').forEach((r) => r.addEventListener('change', async () => {
+    style = r.value
+    await ready([style])
+    render()
+  }))
+
+  const need = () => { if (!current) throw new Error('fix the outline first'); return current }
+  action(document.querySelector('[data-pptx]')!, status, async () => { const d = need(); await downloadPPTX(d.specs, d.title); return 'Downloaded. Open it in PowerPoint, Keynote or Google Slides.' })
+  action(document.querySelector('[data-html]')!, status, async () => { const d = need(); await downloadHTML(d.specs, d.title, d.style); return 'Downloaded. Open it in a browser and press the right arrow to present.' })
+  action(document.querySelector('[data-present]')!, status, async () => {
+    const d = need()
+    const w = window.open('', '_blank')
+    if (!w) return 'Allow pop-ups for this site to present in a new tab.'
+    const css = [...document.styleSheets].map((s) => { try { return [...s.cssRules].filter((r) => r.cssText.startsWith('@font-face')).map((r) => r.cssText.replace(/url\("?\//g, `url("${location.origin}/`)).join('') } catch { return '' } }).join('')
+    w.document.write(renderDeckHTML(d.specs, { title: d.title, fontCss: css }))
+    w.document.close()
+  })
+
+  ready([style]).then(render)
+</script>
+
+<style>
+  .builder { padding-block: 2.5rem 5rem; display: grid; gap: 2rem; }
+  .b-head { display: grid; gap: .8rem; }
+  .b-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem; align-items: start; }
+  .b-input { position: sticky; top: 84px; display: grid; gap: 1rem; }
+  #outline { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: .92rem; min-height: 60vh; }
+  .cheats summary { cursor: pointer; font-weight: 650; }
+  .cheats ul { padding-left: 1.1rem; display: grid; gap: .35rem; color: var(--muted); font-size: .95rem; }
+  .b-output { display: grid; gap: 1.2rem; }
+  .b-tools { display: grid; gap: .9rem; }
+  .b-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .deck-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
+  .issues { border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; }
+  .issues :global(h2) { font-size: var(--step-1); margin-bottom: .5rem; }
+  .issues :global(ul) { margin: 0; padding-left: 1.1rem; color: var(--muted); }
+  @media (max-width: 960px) { .b-grid { grid-template-columns: 1fr; } .b-input { position: static; } #outline { min-height: 40vh; } }
+</style>

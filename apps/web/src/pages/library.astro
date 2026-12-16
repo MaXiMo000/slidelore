@@ -1,0 +1,124 @@
+---
+import Base from '../layouts/Base.astro'
+import Mount from '../components/Mount.astro'
+import Swatches from '../components/Swatches.astro'
+import { INTENT_NAMES, patterns, styles } from '../lib/library.ts'
+
+const STYLE = 'night-editorial'
+---
+<Base title="Slide library: every layout, every look | Slidelore" description={`Browse ${patterns.length} slide layouts by what you need to say: numbers, comparisons, timelines, teams, pricing, questions and more. Type your own headline and see them all with your words.`}>
+  <div class="wrap library">
+    <header class="lib-head">
+      <h1>The library</h1>
+      <p class="lede">Find the layout by what your slide has to do. Your headline shows up on every slide as you type.</p>
+    </header>
+
+    <form class="controls" role="search" onsubmit="return false">
+      <div class="field grow">
+        <label for="q">What does the slide need to do?</label>
+        <input id="q" type="search" placeholder="Show growth, compare two plans, introduce the team…" autocomplete="off" />
+      </div>
+      <div class="field grow">
+        <label for="mine">Your headline (optional)</label>
+        <input id="mine" type="text" maxlength="90" placeholder="We doubled revenue this year" autocomplete="off" />
+      </div>
+      <div class="field">
+        <span class="label">Look</span>
+        <Swatches name="look" selected={STYLE} legend="Look" />
+      </div>
+    </form>
+
+    <div class="families" role="group" aria-label="Slide families">
+      <button type="button" data-intent="" aria-pressed="true">All</button>
+      {Object.entries(INTENT_NAMES).map(([id, name]) => <button type="button" data-intent={id} aria-pressed="false">{name}</button>)}
+    </div>
+
+    <p class="count muted" role="status" aria-live="polite" data-count>{patterns.length} layouts</p>
+    <div class="light-table" data-grid>
+      {patterns.map((p) => <div class="cell" data-cell={p.id} data-intent={p.intent}><Mount pattern={p.id} style={STYLE} /></div>)}
+    </div>
+    <p class="empty" data-empty hidden>No layout matches that yet. Try fewer words, like “numbers” or “compare”, or <a href="/library">see everything</a>.</p>
+  </div>
+</Base>
+
+<script>
+  import { headlineOf, patternById, searchPatterns } from '@slidelore/engine/core'
+  import { playOnHover, ready, scale, show, specFor } from '../client/stage.ts'
+
+  const q = document.getElementById('q') as HTMLInputElement
+  const mine = document.getElementById('mine') as HTMLInputElement
+  const cells = [...document.querySelectorAll<HTMLElement>('[data-cell]')]
+  const grid = document.querySelector<HTMLElement>('[data-grid]')!
+  const count = document.querySelector<HTMLElement>('[data-count]')!
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!
+  const params = new URLSearchParams(location.search)
+  let intent = params.get('intent') ?? ''
+  let style = params.get('style') ?? (document.querySelector('input[name="look"]:checked') as HTMLInputElement).value
+  q.value = params.get('q') ?? ''
+
+  scale()
+  playOnHover()
+
+  function rerender() {
+    const words = mine.value.trim()
+    for (const c of cells) {
+      const p = patternById(c.dataset.cell!)!
+      const field = headlineOf(p)
+      const content = words && field ? { ...p.samples[0], [field]: words } : p.samples[0]
+      show(c.querySelector('[data-screen]')!, specFor(p.id, style, content))
+      const a = c.querySelector('a')!
+      a.href = `/m/${p.id}/${style}`
+      a.querySelector('.mount-label span:last-child')!.textContent = document.querySelector<HTMLInputElement>(`input[name="look"][value="${style}"]`)!.getAttribute('aria-label')
+    }
+  }
+
+  function filter() {
+    const query = q.value.trim()
+    const ranked = query ? searchPatterns(query, { limit: 50 }).map((h) => h.pattern.id) : cells.map((c) => c.dataset.cell!)
+    let shown = 0
+    for (const c of cells) {
+      const ok = ranked.includes(c.dataset.cell!) && (!intent || c.dataset.intent === intent)
+      c.hidden = !ok
+      c.style.order = String(ranked.indexOf(c.dataset.cell!))
+      if (ok) shown++
+    }
+    count.textContent = `${shown} layout${shown === 1 ? '' : 's'}`
+    empty.hidden = shown > 0
+    document.querySelectorAll('[data-intent]').forEach((b) => b instanceof HTMLButtonElement && b.setAttribute('aria-pressed', String(b.dataset.intent === intent)))
+    const url = new URL(location.href)
+    for (const [k, v] of [['q', query], ['intent', intent], ['style', style === 'night-editorial' ? '' : style]]) v ? url.searchParams.set(k, v) : url.searchParams.delete(k)
+    history.replaceState(null, '', url)
+  }
+
+  q.addEventListener('input', filter)
+  document.querySelectorAll<HTMLButtonElement>('button[data-intent]').forEach((b) => b.addEventListener('click', () => { intent = b.dataset.intent!; filter() }))
+  let frame = 0
+  mine.addEventListener('input', () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(rerender) })
+  document.querySelectorAll<HTMLInputElement>('input[name="look"]').forEach((r) => r.addEventListener('change', async () => {
+    style = r.value
+    await ready([style])
+    rerender()
+    filter()
+  }))
+
+  filter()
+  if (style !== 'night-editorial') {
+    document.querySelector<HTMLInputElement>(`input[name="look"][value="${style}"]`)!.checked = true
+    ready([style]).then(rerender)
+  } else ready([style])
+  grid.hidden = false
+</script>
+
+<style>
+  .library { padding-block: 2.5rem 5rem; display: grid; gap: 1.6rem; }
+  .lib-head { display: grid; gap: .8rem; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr auto; gap: 1rem 1.5rem; align-items: end; }
+  .controls .swatches .swatch span { width: 1.9rem; height: 1.9rem; }
+  .families { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .families button { border: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: .95rem; padding: .4rem .9rem; border-radius: 999px; cursor: pointer; }
+  .families button[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .cell[hidden] { display: none; }
+  .empty { padding: 2rem 0; }
+  @media (max-width: 1100px) { .controls { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .controls { grid-template-columns: 1fr; } }
+</style>

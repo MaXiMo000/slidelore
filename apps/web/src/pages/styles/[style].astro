@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro'
+import Mount from '../../components/Mount.astro'
+import { patterns, styleById, styles } from '../../lib/library.ts'
+
+export function getStaticPaths() {
+  return styles.map((s) => ({ params: { style: s.id } }))
+}
+const s = styleById(Astro.params.style!)!
+const colors: [string, string][] = [['Background', s.color.bg], ['Surface', s.color.surface], ['Ink', s.color.ink], ['Soft text', s.color.muted], ['Accent', s.color.accent], ['Lines', s.color.line]]
+const moves = { rise: 'rise into place', wipe: 'wipe in', fade: 'fade in' }[s.motion.effect]
+---
+<Base title={`${s.name} slide style | Slidelore`} description={`${s.name}: ${s.font.display} with ${s.font.text}, ${s.mood.join(', ')}. ${patterns.length} free slide layouts in this look.`} path={`/styles/${s.id}`}>
+  <div class="wrap page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/styles">Styles</a> / <span aria-current="page">{s.name}</span></nav>
+    <header class="page-head">
+      <h1>{s.name}</h1>
+      <p class="lede">{s.font.display} for headlines, {s.font.text} for text. {s.dark ? 'A dark' : 'A light'} look that feels {s.mood.join(', ')}. Builds {moves}.</p>
+      <dl class="palette">{colors.map(([n, c]) => <div><dt><span style={`--c:${c}`} />{n}</dt><dd>{c}</dd></div>)}</dl>
+      <p><a class="btn primary" href={`/build?style=${s.id}`}>Build a deck in {s.name}</a></p>
+    </header>
+    <div class="light-table">{patterns.map((p) => <Mount pattern={p.id} style={s.id} />)}</div>
+  </div>
+</Base>
+<script>
+  import { playOnHover, scale } from '../../client/stage.ts'
+  scale()
+  playOnHover()
+</script>
+<style>
+  .page { padding-block: 2rem 5rem; display: grid; gap: 2rem; }
+  .crumbs { font-size: .92rem; color: var(--muted); }
+  .crumbs a { color: var(--muted); }
+  .page-head { display: grid; gap: 1rem; }
+  .palette { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin: 0; }
+  .palette div { display: grid; gap: .1rem; }
+  .palette dt { display: flex; align-items: center; gap: .45rem; font-size: .92rem; }
+  .palette dt span { width: 1rem; height: 1rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--line); }
+  .palette dd { margin: 0 0 0 1.45rem; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+</style>

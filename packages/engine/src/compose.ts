@@ -54,18 +54,18 @@ export type DeckRequest = { style?: string; title?: string; slides?: SlideInput[
  * Resolves a deck request (slides or a Markdown outline) into specs. With a measurer the specs are
  * fitted and linted; without one (e.g. on a server with no fonts) they are fitted later by the viewer.
  */
-export function composeDeck(req: DeckRequest, measure?: Measure): { title: string; style: string; specs: Spec[]; issues: string[] } {
+export function composeDeck(req: DeckRequest, measure?: Measure): { title: string; style: string; slides: SlideInput[]; specs: Spec[]; issues: string[] } {
   const outline = req.outline ? parseOutline(req.outline) : undefined
   const slides = req.slides?.length ? req.slides : outline?.slides ?? []
   const style = req.style || outline?.style || styles[0].id
   const title = (req.title || outline?.title || 'Untitled deck').slice(0, 120)
   const raw = compose(slides, style)
-  if (!measure) return { title, style, specs: raw, issues: [] }
+  if (!measure) return { title, style, slides, specs: raw, issues: [] }
   const issues: string[] = []
   const specs = raw.map((spec, i) => {
     const fitted = fitSpec(spec, measure)
     for (const issue of lintSpec(fitted.spec, fitted.overflow)) issues.push(`Slide ${i + 1} (${slides[i].pattern}): ${issue.message}`)
     return fitted.spec
   })
-  return { title, style, specs, issues }
+  return { title, style, slides, specs, issues }
 }

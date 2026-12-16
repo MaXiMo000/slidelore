@@ -8,6 +8,7 @@ export type Report = { score: number; grade: 'A' | 'B' | 'C' | 'D' | 'E'; slides
 
 const WEIGHT: Record<Severity, number> = { error: 8, warning: 3, tip: 1 }
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length
+const clip = (s: string, n = 48) => (s.length > n ? `${s.slice(0, n).replace(/\s+\S*$/, '')}…` : s)
 const area = (b: Box) => b.w * b.h
 const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
 const contains = (o: Box, x: number, y: number) => x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h
@@ -57,7 +58,7 @@ function slideFindings(slide: DeckSlide, deck: Deck): Finding[] {
       const large = r.size >= 24 || (r.size >= 18.66 && r.bold)
       const ratio = contrast(r.color, bg)
       if (ratio < (large ? 3 : 4.5)) {
-        add('contrast', ratio < 2.5 ? 'error' : 'warning', `"${r.text.slice(0, 40)}" has low contrast (${ratio.toFixed(1)}:1)`, `Darken or lighten the text until it reaches ${large ? '3' : '4.5'}:1 against its background.`)
+        add('contrast', ratio < 2.5 ? 'error' : 'warning', `"${clip(r.text)}" has low contrast (${ratio.toFixed(1)}:1)`, `Darken or lighten the text until it reaches ${large ? '3' : '4.5'}:1 against its background.`)
         break
       }
     }

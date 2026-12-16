@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro'
+---
+<Base title="Check a deck: free presentation review | Slidelore" description="Drop in a PowerPoint file and get a score with fixes for tiny text, walls of words, weak contrast, overlapping boxes and inconsistent fonts. It runs in your browser; the file is never uploaded.">
+  <div class="wrap doctor">
+    <header class="d-head">
+      <h1>Check a deck</h1>
+      <p class="lede">Get a score and a list of fixes for any PowerPoint file. It runs in your browser, so the file never leaves your device.</p>
+    </header>
+
+    <label class="drop" data-drop>
+      <input type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" data-file class="visually-hidden" />
+      <span class="drop-title">Drop a .pptx here, or choose a file</span>
+      <span class="muted">Keynote and Google Slides can export to .pptx. Up to 60 MB.</span>
+    </label>
+    <p><button class="link-btn" type="button" data-example>Try it on an example deck instead</button></p>
+    <p class="muted" role="status" aria-live="polite" data-status></p>
+
+    <section class="report" data-report hidden aria-labelledby="report-title">
+      <div class="score">
+        <div class="ring" data-ring style="--p:0"><span data-grade>–</span></div>
+        <div class="score-text">
+          <h2 id="report-title" data-file-name>Your deck</h2>
+          <p class="muted" data-summary></p>
+        </div>
+      </div>
+      <div data-findings class="findings"></div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { patternById } from '@slidelore/engine/core'
+  import { deck, ready } from '../client/stage.ts'
+
+  const status = document.querySelector<HTMLElement>('[data-status]')!
+  const report = document.querySelector<HTMLElement>('[data-report]')!
+  const drop = document.querySelector<HTMLElement>('[data-drop]')!
+  const input = document.querySelector<HTMLInputElement>('[data-file]')!
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+  const SEVERITY = { error: 'Fix first', warning: 'Worth fixing', tip: 'Polish' } as const
+
+  async function analyse(bytes: ArrayBuffer, name: string) {
+    status.textContent = 'Reading the slides…'
+    report.hidden = true
+    try {
+      const { readPPTX, checkDeck } = await import('@slidelore/engine/read')
+      const r = checkDeck(await readPPTX(bytes))
+      document.querySelector('[data-grade]')!.textContent = r.grade
+      document.querySelector<HTMLElement>('[data-ring]')!.style.setProperty('--p', String(r.score))
+      document.querySelector('[data-file-name]')!.textContent = name
+      document.querySelector('[data-summary]')!.textContent = `${r.score} out of 100. ${r.slides} slides, ${r.words} words, about ${r.minutes} minutes to present, ${r.fonts.length} font${r.fonts.length === 1 ? '' : 's'}.`
+      const groups = (['error', 'warning', 'tip'] as const).map((sev) => {
+        const items = r.findings.filter((f) => f.severity === sev)
+        if (!items.length) return ''
+        return `<div class="group"><h3>${SEVERITY[sev]} <span class="muted">${items.length}</span></h3><ul>${items.map((f) => {
+          const links = (f.patterns ?? []).map((id) => patternById(id)).filter(Boolean).map((p) => `<a href="/p/${p!.id}">${esc(p!.name)}</a>`).join(', ')
+          return `<li class="${sev}"><p><b>${f.slide ? `Slide ${f.slide}: ` : ''}</b>${esc(f.message)}</p><p class="muted">${esc(f.fix)}${links ? ` Layouts that help: ${links}.` : ''}</p></li>`
+        }).join('')}</ul></div>`
+      }).join('')
+      document.querySelector('[data-findings]')!.innerHTML = groups || '<p class="clean">Nothing to fix. This deck is easy to read from the back of the room.</p>'
+      report.hidden = false
+      status.textContent = ''
+      report.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+    } catch (e) {
+      status.textContent = `${(e as Error).message}. Export the deck as .pptx and try again.`
+    }
+  }
+
+  const take = (file?: File) => { if (file) file.arrayBuffer().then((b) => analyse(b, file.name)) }
+  input.addEventListener('change', () => take(input.files?.[0]))
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.dataset.over = '' })
+  drop.addEventListener('dragleave', () => delete drop.dataset.over)
+  drop.addEventListener('drop', (e) => { e.preventDefault(); delete drop.dataset.over; take(e.dataTransfer?.files[0]) })
+
+  // The example deck is built in the browser with a few classic mistakes on purpose.
+  document.querySelector('[data-example]')!.addEventListener('click', async () => {
+    status.textContent = 'Building an example deck…'
+    await ready(['swiss-paper'])
+    const d = deck({ style: 'swiss-paper', slides: [{ pattern: 'title' }, { pattern: 'stat-trio' }, { pattern: 'grid-2x2' }] })
+    const wall = { ...d.specs[2], elements: [...d.specs[2].elements, { id: 'wall', role: 'body', kind: 'text' as const, box: { x: 140, y: 880, w: 1500, h: 160 }, text: 'Please note that all of the figures above are preliminary and subject to change pending the final audit, and that the regional numbers exclude the two acquisitions we closed late in the quarter, which will be reported separately next time.', style: { font: 'Archivo', size: 22, weight: 400, color: '#B9B4A8', lineHeight: 1.3 } }] }
+    const { renderPPTX } = await import('@slidelore/engine/pptx')
+    const bytes = await renderPPTX([d.specs[0], d.specs[1], wall])
+    analyse(bytes.buffer as ArrayBuffer, 'Example deck with a few problems')
+  })
+</script>
+
+<style>
+  .doctor { padding-block: 2.5rem 5rem; display: grid; gap: 1.4rem; max-width: 60rem; }
+  .d-head { display: grid; gap: .8rem; }
+  .drop { display: grid; gap: .4rem; place-items: center; text-align: center; padding: 3.2rem 1.5rem; border: 2px dashed var(--line); border-radius: 16px; background: var(--wall); cursor: pointer; transition: border-color .15s; }
+  .drop:hover, .drop[data-over], .drop:focus-within { border-color: var(--accent); }
+  .drop-title { font-size: var(--step-1); font-weight: 650; }
+  .link-btn { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+  .report { display: grid; gap: 2rem; padding-top: 1rem; scroll-margin-top: 90px; }
+  .score { display: flex; gap: 1.5rem; align-items: center; }
+  .ring { --size: 112px; width: var(--size); height: var(--size); border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0); flex: none; }
+  .ring span { width: calc(var(--size) - 18px); height: calc(var(--size) - 18px); border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-size: 2.6rem; font-weight: 700; }
+  .score-text { display: grid; gap: .3rem; }
+  .score-text h2 { font-size: var(--step-2); }
+  .findings { display: grid; gap: 1.8rem; }
+  .findings :global(.group h3) { font-size: var(--step-1); margin-bottom: .6rem; }
+  .findings :global(ul) { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
+  .findings :global(li) { border-left: 3px solid var(--line); padding: .3rem 0 .3rem 1rem; display: grid; gap: .2rem; }
+  .findings :global(li.error) { border-color: #E5484D; }
+  .findings :global(li.warning) { border-color: var(--accent); }
+  .findings :global(.clean) { font-size: var(--step-1); }
+</style>

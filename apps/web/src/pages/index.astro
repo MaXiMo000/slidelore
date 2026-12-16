@@ -180,7 +180,16 @@ Make a 6-slide pitch for our grocery app. use slidelore</code></pre>
   .ai-grid pre { font-size: .95rem; }
   .doc-grid { display: grid; gap: 1.2rem; justify-items: start; }
   @media (max-width: 900px) {
-    .hero { grid-template-columns: 1fr; grid-template-areas: 'copy' 'projector' 'tray'; }
+    /* On phones the projector sits right under the headline so typing shows its effect immediately. */
+    .hero { display: flex; flex-direction: column; align-items: stretch; gap: 1.2rem; }
+    .hero-copy { display: contents; }
+    .hero-copy h1 { order: 1; }
+    .hero-copy .lede { order: 2; }
+    .projector { order: 3; }
+    .say { order: 4; }
+    .hero-copy :global(.swatches) { order: 5; }
+    .tray { order: 6; }
+    .hero-actions { order: 7; }
     .how-grid, .ai-grid { grid-template-columns: 1fr; }
   }
 </style>

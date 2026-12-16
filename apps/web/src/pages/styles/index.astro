@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro'
+import Mount from '../../components/Mount.astro'
+import { styles } from '../../lib/library.ts'
+---
+<Base title="Slide styles: twelve looks for every layout | Slidelore" description="Twelve complete slide looks, each with its own type pairing, palette and way of moving. Every layout works in every look.">
+  <div class="wrap page">
+    <header class="page-head">
+      <h1>Twelve looks</h1>
+      <p class="lede">Each look is a type pairing, a palette and a way of moving. Every layout works in every look, and every text colour passes accessibility contrast.</p>
+    </header>
+    <div class="style-list">
+      {styles.map((s) => (
+        <article class="style-row">
+          <div class="style-meta">
+            <h2><a href={`/styles/${s.id}`}>{s.name}</a></h2>
+            <p class="muted">{s.font.display} with {s.font.text}. {s.dark ? 'Dark' : 'Light'}, {s.mood.join(', ')}.</p>
+            <ul class="chips" aria-label={`${s.name} colours`}>
+              {[s.color.bg, s.color.surface, s.color.ink, s.color.accent].map((c) => <li style={`--c:${c}`}><span class="visually-hidden">{c}</span></li>)}
+            </ul>
+          </div>
+          <div class="style-mounts">
+            <Mount pattern="title" style={s.id} label={false} />
+            <Mount pattern="big-number" style={s.id} label={false} />
+            <Mount pattern="three-pillars" style={s.id} label={false} />
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</Base>
+<script>
+  import { playOnHover, scale } from '../../client/stage.ts'
+  scale()
+  playOnHover()
+</script>
+<style>
+  .page { padding-block: 2.5rem 5rem; display: grid; gap: 2.5rem; }
+  .page-head { display: grid; gap: .8rem; }
+  .style-list { display: grid; gap: 2.5rem; }
+  .style-row { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 3fr); gap: 1.5rem 2.5rem; align-items: center; padding-bottom: 2.5rem; border-bottom: 1px solid var(--line); }
+  .style-meta { display: grid; gap: .6rem; }
+  .style-meta h2 { font-size: var(--step-2); }
+  .style-meta h2 a { text-decoration: none; }
+  .chips { display: flex; gap: .35rem; list-style: none; padding: 0; margin: 0; }
+  .chips li { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--line); }
+  .style-mounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  @media (max-width: 860px) { .style-row { grid-template-columns: 1fr; } .style-mounts { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
+</style>

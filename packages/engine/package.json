@@ -10,7 +10,8 @@
     "./read": "./src/read.ts",
     "./mcp": "./src/mcp.ts",
     "./node": "./src/measure-node.ts",
-    "./fonts/*": "./fonts/*"
+    "./fonts/*": "./fonts/*",
+    "./package.json": "./package.json"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
