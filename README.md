@@ -117,7 +117,7 @@ The API, the hosted MCP server and shared deck links run on a Cloudflare Worker 
 1. Create the R2 bucket `slidelore-decks` and the Pages project `slidelore`.
 2. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets; pushes to `main` deploy both. The Worker counts which tools, layouts and looks are used (Workers Analytics Engine dataset `slidelore_usage`); it never stores what people type.
 3. To serve `/v1` and `/mcp` from the site's domain, enable the routes in `apps/worker/wrangler.toml`, and set `PUBLIC_MCP_URL` so the AI page lists the hosted server.
-4. Tag `v*` to publish the CLI to npm (needs `NPM_TOKEN`).
+4. Tag `v*` to publish the CLI to npm (needs the `NPM_TOKEN` secret) and list it in the official MCP Registry (`server.json`, signed in through GitHub). Keep the version in `server.json` and `packages/cli/package.json` in step.
 
 ## Contributing
 

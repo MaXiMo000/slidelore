@@ -1,4 +1,4 @@
-name: Publish CLI
+name: Publish CLI and MCP Registry entry
 on:
   push:
     tags: ['v*']
@@ -20,3 +20,11 @@ jobs:
         working-directory: packages/cli
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # List the new version in the official MCP Registry (feeds VS Code, Glama, PulseMCP and others).
+      # GitHub's OIDC token proves ownership of the io.github.MaXiMo000 namespace.
+      - name: Publish to the MCP Registry
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          sleep 20 # let the npm registry serve the new version first
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
